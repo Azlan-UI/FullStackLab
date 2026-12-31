@@ -2,7 +2,7 @@
 
 PostgreSQL, Express, React and Node app in one repository, deployed on Vercel.
 
-**Live URL:** to be added after the first deployment
+**Live URL:** https://full-stack-lab-seven.vercel.app
 
 ## Setup
 

@@ -33,7 +33,7 @@ export default function HealthPage() {
   return (
     <main className="mx-auto max-w-lg px-4 py-12">
       <h1 className="text-2xl font-semibold">Full Stack Lab</h1>
-      <p className="mt-1 text-muted">Checks that the page, API and database are connected.</p>
+      <p className="mt-1 text-muted">Live check of the page, API and Neon database.</p>
 
       <section
         aria-live="polite"
