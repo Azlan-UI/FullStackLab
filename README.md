@@ -62,6 +62,7 @@ npm ci && npm run build && node --env-file=.env dist/migrate.js && node --env-fi
 | `npm run train`, `npm run evaluate` | repeat the lighting experiment, compare offline and deployed predictions |
 | `npm run field -- data/premiere.json <show>` | play a command file through the three desks |
 | `npm run replay -- <journal.json> [version]` | rebuild a show from an exported journal and name the first divergence |
+| `BASE_URL=<site> node scripts/challenge.cjs [seed]` | unseen scores, stalls and bad commands, checked independently |
 | `npm run verify -- <score> <model> <certificate>` | check a certificate with the separate verifier |
 | `node scripts/certify.cjs` | write and check the certificates in `evidence/certificates` |
 | `npm run load -- healthy 2026` or `interrupted 2026` | seeded load |

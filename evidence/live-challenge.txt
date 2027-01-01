@@ -1,0 +1,35 @@
+Seed 2027
+ok   Challenge 2027-0 expected impossible, got impossible, certificate impossible
+ok   Challenge 2027-1 expected impossible, got impossible, certificate impossible
+ok   Challenge 2027-3 expected 14,1727, got 14,1727, certificate guaranteed
+ok   Challenge 2027-2 expected impossible, got impossible, certificate impossible
+ok   Challenge 2027-5 expected impossible, got impossible, certificate impossible
+ok   five copies of one command, one result 
+ok   Challenge 2027-7 expected 14,1538, got 14,1538, certificate guaranteed
+ok   operator cannot direct 403, expected 403
+ok   Challenge 2027-6 expected 14,2016, got 14,2016, certificate guaranteed
+ok   Challenge 2027-4 expected 14,2016, got 14,2016, certificate guaranteed
+ok   no session 401, expected 401
+ok   target of two cubes 400, expected 400
+ok   Challenge 2027-10 expected impossible, got impossible, certificate impossible
+ok   cell 18 400, expected 400
+ok   Challenge 2027-11 expected impossible, got impossible, certificate impossible
+ok   unknown field 400, expected 400
+ok   Challenge 2027-8 expected impossible, got impossible, certificate impossible
+ok   text as version 400, expected 400
+ok   possible but not guaranteed 409, expected 409
+ok   old version 409, expected 409
+ok   publish too early 409, expected 409
+ok   Challenge 2027-9 expected 14,1213, got 14,1213, certificate guaranteed
+ok   eight directors at once, one accepted 409 409 409 200 409 409 409 409
+ok   stall of a cube that waits 409, expected 409
+ok   Challenge 2027-14 expected impossible, got impossible, certificate impossible
+ok   nothing refused was recorded v2
+ok   Challenge 2027-13 expected impossible, got impossible, certificate impossible
+ok   Challenge 2027-12 expected impossible, got impossible, certificate impossible
+ok   a show nobody made is Dark and marked as not existing 
+ok   Challenge 2027-15 expected 14,1538, got 14,1538, certificate guaranteed
+     6 of 16 can be guaranteed
+ok   show challenge-2027-a with a stall 14 energy, 1820 loss, journal replayed
+ok   show challenge-2027-b with a stall 14 energy, 1538 loss, journal replayed
+All checks passed
