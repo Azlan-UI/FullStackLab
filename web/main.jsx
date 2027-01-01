@@ -94,6 +94,27 @@ function Login() {
         </button>
       </form>
       {session.error && <Problem>{session.error}</Problem>}
+      {import.meta.env.VITE_DEMO && (
+        <section className="hints" aria-label="Demo accounts">
+          <h2>Demo accounts</h2>
+          <p>This is a test site. Choose a desk to fill in its phrase.</p>
+          <ul>
+            {Object.entries(DESKS).map(([k, v]) => (
+              <li key={k}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setName(k);
+                    setPassword(`${k}-local`);
+                  }}
+                >
+                  <b>{k}</b> <code>{k}-local</code> <small>{v}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

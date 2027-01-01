@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npx tsc && node dist/migrate.js && npx vite build web --outDir ../public --emptyOutDir",
+  "buildCommand": "npx tsc && node dist/migrate.js && VITE_DEMO=$([ -z \"$DIRECTOR_PASSWORD$OPERATOR_PASSWORD$CRITIC_PASSWORD\" ] && echo 1) npx vite build web --outDir ../public --emptyOutDir",
   "outputDirectory": "public",
   "functions": {
     "api/index.js": { "includeFiles": "{dist,data}/**", "maxDuration": 60 }

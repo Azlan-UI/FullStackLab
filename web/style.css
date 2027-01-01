@@ -1079,3 +1079,22 @@ code {
     display: none;
   }
 }
+
+.hints {
+  margin-block-start: 20px;
+  text-align: start;
+}
+.hints ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.hints button {
+  width: 100%;
+  text-align: start;
+}
+.hints small {
+  color: var(--salt);
+}
