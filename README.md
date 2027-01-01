@@ -15,7 +15,7 @@ These phrases are for the public demo only. Compose generates private ones.
 
 ## Features
 
-- **Stage:** both tower levels, four projections, beat timeline, step, replay, planned against realised pose, salt wall evidence, and a private preview of any target and outcome.
+- **Stage:** an animated theatre with a 3D tower, then both tower levels, four projections, beat timeline, step, replay, planned against realised pose, salt wall evidence, and a private preview of any target and outcome.
 - **Score editor:** validation that names every bad field, placements for each cue, feasibility, proof of impossibility, and the smallest concession beside the submitted script.
 - **Policy:** every outcome of the preferred move expanded to the curtain call, every possible instruction with the reason it is refused, a fixed sequence, a director who chases the next cue, and a second lighting model.
 - **Journal:** every decision, a recalculated critic's report, export and print.

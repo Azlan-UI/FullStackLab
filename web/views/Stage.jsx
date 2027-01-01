@@ -12,6 +12,7 @@ import {
   setStall,
   setTarget,
 } from "../store";
+import { Theatre } from "../theatre";
 import {
   Busy,
   Levels,
@@ -377,7 +378,7 @@ function PreviewPanel({ id, at }) {
 
 export function Stage({ id, at, pin }) {
   const dispatch = useDispatch();
-  const { data: s, score } = useSelector((x) => x.show),
+  const { data: s, score, events } = useSelector((x) => x.show),
     draft = useSelector((x) => x.draft),
     policy = useSelector((x) => x.policy);
   useEffect(
@@ -452,6 +453,7 @@ export function Stage({ id, at, pin }) {
           </dd>
         </div>
       </dl>
+      <Theatre s={s} score={score} ghost={ghost} events={events} />
       <Timeline at={at} pin={pin} />
       <div className="two">
         <section>
