@@ -7,6 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 rm -rf "submission/$roll" "submission/$roll.zip"
 mkdir -p "submission/$roll"
 git archive HEAD | tar -x -C "submission/$roll"
+rm "submission/$roll/scripts/challenge.cjs" # a one-off check of the live site, kept in the repository only
 cp docs/Parallax-report.pdf "submission/$roll/$roll-report.pdf"
 cd "submission/$roll"
 {
