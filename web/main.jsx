@@ -1,352 +1,200 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Provider, useSelector, useDispatch } from "react-redux";
-import { configureStore, createSlice } from "@reduxjs/toolkit";
-import "bootstrap/dist/css/bootstrap.min.css";
+import { Provider, useDispatch, useSelector } from "react-redux";
+import { BrowserRouter, NavLink, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { clear, command, dismiss, leave, loadShow, restore, signIn, signOut, store } from "./store";
+import { Busy, Problem } from "./parts";
+import { Stage } from "./views/Stage";
+import { Editor } from "./views/Editor";
+import { PolicyView } from "./views/Policy";
+import { Journal } from "./views/Journal";
+import { Studio } from "./views/Studio";
+import { Lab } from "./views/Lab";
 import "./style.css";
-const desk = createSlice({
-  name: "stage",
-  initialState: { show: null, events: [], score: null },
-  reducers: { load: (s, a) => ({ ...s, ...a.payload }) },
-});
-const store = configureStore({ reducer: desk.reducer });
-const letters = ["A", "B", "C", "D"];
-function Grid({
-  name,
-  pixels,
-  width = 3,
-  height = 2,
-  ghost = [],
-  offset = 0,
-  cells,
-}) {
-  return (
-    <article>
-      <h3>{name}</h3>
-      <div
-        className="pixels"
-        style={{ gridTemplateColumns: "repeat(" + width + ",1fr)" }}
-      >
-        {Array.from({ length: width * height }, (_, i) => {
-          const p = i + offset,
-            hit = pixels.includes(p);
-          return (
-            <span
-              key={i}
-              className={
-                (hit ? "occupied " : "") + (ghost.includes(p) ? "guide" : "")
-              }
-              title={"Pixel " + p}
-            >
-              {hit && cells ? letters[cells.indexOf(p)] : p}
-            </span>
-          );
-        })}
-      </div>
-    </article>
-  );
-}
-function Studio() {
+
+const DESKS = { director: "Choreography", operator: "Playback", critic: "Publication" };
+
+function Login() {
   const dispatch = useDispatch(),
-    { show: s, events, score } = useSelector((x) => x);
-  const [role, R] = useState("director"),
-    [pass, P] = useState(""),
-    [id, I] = useState("night"),
-    [token, T] = useState(""),
-    [error, E] = useState(""),
-    [at, A] = useState(""),
-    [target, D] = useState(""),
-    [preview, V] = useState(null),
-    [plan, F] = useState(null),
-    [busy, B] = useState(false);
-  const path = "api/show/" + id,
-    query = at === "" ? "" : "?at=" + at;
-  async function api(url, body) {
-    const res = await fetch("/" + url, {
-      method: body ? "POST" : "GET",
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-      },
-      body: body && JSON.stringify(body),
-    });
-    const data = await res.json();
-    if (!res.ok) throw Error(data.message || res.status);
-    return data;
-  }
-  async function run(fn) {
-    B(true);
-    E("");
-    try {
-      await fn();
-    } catch (e) {
-      E(e.message);
-    } finally {
-      B(false);
-    }
-  }
-  async function refresh() {
-    const [show, events, score] = await Promise.all([
-      api(path + query),
-      api(path + "/events"),
-      api("api/score"),
-    ]);
-    dispatch(desk.actions.load({ show, events, score }));
-  }
-  useEffect(() => {
-    if (!token) return;
-    run(refresh);
-    const t = setInterval(() => refresh().catch((e) => E(e.message)), 5000);
-    return () => clearInterval(t);
-  }, [token, at]);
-  const move = () => target.trim().split(/[ ,]+/).map(Number);
-  const commit = (action, extra = {}) =>
-    run(async () => {
-      await api(path, {
-        action,
-        key: crypto.randomUUID(),
-        version: s.version,
-        ...extra,
-      });
-      V(null);
-      F(null);
-      await refresh();
-    });
-  if (!token)
-    return (
-      <main className="login">
-        <div className="brand">PARALLAX / 04</div>
-        <h1>Shadow studio</h1>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(async () => {
-              T((await api("login", { name: role, password: pass })).token);
-              P("");
-            });
-          }}
-        >
-          <label>
-            Desk
-            <select value={role} onChange={(e) => R(e.target.value)}>
-              {["director", "operator", "critic"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Access phrase
-            <input
-              type="password"
-              value={pass}
-              onChange={(e) => P(e.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Show
-            <input
-              required
-              pattern="[a-z0-9-]{1,40}"
-              value={id}
-              onChange={(e) => I(e.target.value)}
-            />
-          </label>
-          <button>Enter studio</button>
-        </form>
-        <p role="alert">{error}</p>
-      </main>
-    );
-  if (!s) return <main>{error || "Opening stage…"}</main>;
+    session = useSelector((s) => s.session);
+  const [name, setName] = useState("director"),
+    [password, setPassword] = useState("");
   return (
-    <main>
-      <header>
-        <b className="brand">PARALLAX / {id}</b>
-        <span>
-          {role} <button onClick={() => location.reload()}>Exit</button>
-        </span>
-      </header>
-      <h1>{score.title}</h1>
-      <div className="rail">
-        <strong>
-          {s.phase} · v{s.version}
-        </strong>
-        <span>
-          Beat {s.tick} / {score.haze.length}
-        </span>
-        <span>Energy {s.energy}</span>
-        <span>Loss {s.loss}</span>
-        <span>Stall {s.fault ? "used" : "available"}</span>
-      </div>
-      <p role="alert">{error}</p>
-      <div className="views">
-        {s.masks.map((m, i) => (
-          <Grid
-            key={i}
-            name={["East", "West", "Roof", "Fourth wall"][i]}
-            pixels={m}
-            width={i === 3 ? 5 : 3}
-            height={i === 2 ? 3 : 2}
-            ghost={i === 3 ? score.seal : s.next?.masks[i]}
-          />
-        ))}
-      </div>
-      <p>
-        Filled cells cast shadows. Outlines mark{" "}
-        {s.next ? "cue " + s.next.tick + " and " : ""}the seal on the fourth
-        wall.
-      </p>
-      <div className="views">
-        {[0, 1].map((z) => (
-          <Grid
-            key={z}
-            name={"Level " + z}
-            pixels={s.cells}
-            cells={s.cells}
-            height={3}
-            offset={9 * z}
-            ghost={score.blocked}
-          />
-        ))}
-        <article>
-          <h3>Stage coordinates</h3>
-          {s.cells.map((p, i) => (
-            <p key={i}>
-              {letters[i]} · cell {p} ({p % 3}, {Math.floor(p / 3) % 3},{" "}
-              {Math.floor(p / 9)})
-            </p>
-          ))}
-          <small>Outlined cells on these levels are blocked.</small>
-        </article>
-      </div>
-      <section>
-        <h2>Control desk</h2>
+    <main className="login">
+      <h1>Parallax</h1>
+      <p>Three stories, one sculpture. Sign in to your desk.</p>
+      {session.status === "expired" && <Problem>Your session has expired. Sign in again to return to this page.</Problem>}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          dispatch(signIn({ name, password }));
+        }}
+      >
         <label>
-          Version
-          <select
-            value={at}
-            onChange={(e) => {
-              A(e.target.value);
-              F(null);
-              V(null);
-            }}
-          >
-            <option value="">Live</option>
-            {[0, ...events.map((e) => e.version)].map((n) => (
-              <option key={n} value={n}>
-                {n}
+          Desk
+          <select value={name} onChange={(e) => setName(e.target.value)}>
+            {Object.entries(DESKS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {k} ({v.toLowerCase()})
               </option>
             ))}
           </select>
         </label>
-        {at !== "" && <p>Historical frame</p>}
-        <fieldset disabled={busy || at !== ""}>
-          {role === "director" && s.phase === "Dark" && (
-            <button onClick={() => commit("open")}>Open show</button>
-          )}
-          {s.phase === "Live" && s.tick < score.haze.length && (
-            <>
-              <label>
-                Target cells in label order
-                <input
-                  placeholder={s.cells.join(", ")}
-                  value={target}
-                  onChange={(e) => D(e.target.value)}
-                />
-              </label>
-              <button
-                onClick={() =>
-                  run(async () =>
-                    V(await api(path + "/check", { target: move() })),
-                  )
-                }
-              >
-                Preview
-              </button>
-              {role === "director" && (
-                <button onClick={() => commit("queue", { target: move() })}>
-                  Queue frame
-                </button>
-              )}
-              <button
-                onClick={() => run(async () => F(await api(path + "/plan")))}
-              >
-                Calculate route
-              </button>
-            </>
-          )}
-          {s.phase === "Pending" && (
-            <>
-              <p>Queued · {s.pending.join(", ")}</p>
-              {role === "operator" &&
-                [
-                  -1,
-                  ...s.pending
-                    .map((p, i) => i)
-                    .filter((i) => s.pending[i] !== s.cells[i] && !s.fault),
-                ].map((i) => (
-                  <button
-                    key={i}
-                    onClick={() => commit("record", { stall: i })}
-                  >
-                    {i < 0 ? "All moved" : "Stall " + letters[i]}
-                  </button>
-                ))}
-            </>
-          )}
-          {role === "director" &&
-            s.phase === "Live" &&
-            s.tick === score.haze.length && (
-              <button onClick={() => commit("submit")}>Submit</button>
-            )}
-          {role === "critic" && s.phase === "Review" && (
-            <button onClick={() => commit("publish")}>Publish</button>
-          )}
-        </fieldset>
-        {preview && (
-          <p>
-            {preview.frame
-              ? "Cells " +
-                preview.frame.cells.join(", ") +
-                " · energy " +
-                preview.frame.energy
-              : "Unavailable"}
-          </p>
-        )}
-        {plan && (
-          <div>
-            <p>{plan.states} states explored</p>
-            {plan.plan?.path.map((a, i) => (
-              <button key={i} onClick={() => D(a.join(","))}>
-                {a.join(" · ")}
-              </button>
-            )) || "No route"}
-          </div>
-        )}
-      </section>
-      <section>
-        <h2>Performance record</h2>
-        <a
-          download={id + ".json"}
-          href={
-            "data:application/json;charset=utf-8," +
-            encodeURIComponent(JSON.stringify(events))
-          }
-        >
-          Export journal
-        </a>
-        {events.map((e) => (
-          <div className="entry" key={e.version}>
-            <button onClick={() => A(String(e.version))}>v{e.version}</button>{" "}
-            {e.actor} / {e.command.action} · {e.snapshot.cells.join(", ")}
-          </div>
-        ))}
-      </section>
+        <label>
+          Access phrase
+          <input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        <button className="primary" disabled={session.status === "signing"}>
+          {session.status === "signing" ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+      {session.error && <Problem>{session.error}</Problem>}
     </main>
+  );
+}
+
+function Feedback() {
+  const f = useSelector((s) => s.feedback),
+    dispatch = useDispatch();
+  useEffect(() => {
+    if (f.status !== "accepted") return;
+    const t = setTimeout(() => dispatch(dismiss()), 5000);
+    return () => clearTimeout(t);
+  }, [f, dispatch]);
+  return (
+    <div className={"toast " + f.status} role="status" aria-live="polite">
+      {f.status !== "idle" && (
+        <>
+          <span>{f.message}</span>
+          {f.status === "offline" && f.last && (
+            <button type="button" onClick={() => dispatch(command({ ...f.last, retry: f.last.key }))}>
+              Retry
+            </button>
+          )}
+          {f.status !== "pending" && (
+            <button type="button" onClick={() => dispatch(dismiss())}>
+              Dismiss
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Header() {
+  const { role } = useSelector((s) => s.session),
+    dispatch = useDispatch(),
+    navigate = useNavigate();
+  const current = useSelector((s) => s.show.data?.id) ?? "night";
+  const [id, setId] = useState(current);
+  useEffect(() => setId(current), [current]);
+  return (
+    <header className="top">
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
+      <strong>Parallax</strong>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          dispatch(clear());
+          navigate(`/show/${id}/stage`);
+        }}
+      >
+        <label>
+          Show
+          <input required pattern="[a-z0-9\-]{1,40}" title="1 to 40 lowercase letters, digits or hyphens" value={id} onChange={(e) => setId(e.target.value)} />
+        </label>
+        <button>Go</button>
+      </form>
+      <nav aria-label="Views">
+        {["stage", "score", "policy", "journal"].map((v) => (
+          <NavLink key={v} to={`/show/${current}/${v}`}>
+            {v[0].toUpperCase() + v.slice(1)}
+          </NavLink>
+        ))}
+        <NavLink to="/studio">Caretaker</NavLink>
+        <NavLink to="/lab">Lighting</NavLink>
+      </nav>
+      <div className="who">
+        <span>
+          {role} <small>{DESKS[role]}</small>
+        </span>
+        <button onClick={() => dispatch(signOut())}>Sign out</button>
+      </div>
+    </header>
+  );
+}
+
+/** Loads the show named in the address and keeps a live view fresh. */
+function ShowFrame({ view: View }) {
+  const { id } = useParams(),
+    [search, setSearch] = useSearchParams(),
+    dispatch = useDispatch();
+  const raw = search.get("at"),
+    at = raw === null || !/^\d+$/.test(raw) ? null : Number(raw);
+  const { data, error, offline, updated } = useSelector((s) => s.show);
+  useEffect(() => {
+    const load = () => dispatch(loadShow({ id, at }));
+    load();
+    // Live views poll every 3 seconds. Pinned views only refresh the list of versions.
+    const t = setInterval(() => document.visibilityState === "visible" && load(), at === null ? 3000 : 9000);
+    window.addEventListener("online", load);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("online", load);
+    };
+  }, [id, at, dispatch]);
+  useEffect(() => () => void dispatch(leave()), [id, dispatch]);
+  const pin = (v) => {
+    dispatch(clear());
+    setSearch((p) => {
+      const n = new URLSearchParams(p);
+      v === null ? n.delete("at") : n.set("at", v);
+      return n;
+    });
+  };
+  const ready = data?.id === id && data.historical === (at !== null) && (at === null || data.version === at);
+  return (
+    <>
+      {offline && <Problem>Offline. Showing the last state received{updated ? ` at ${new Date(updated).toLocaleTimeString()}` : ""}. Reconnecting automatically.</Problem>}
+      {error && !offline && (
+        <Problem retry={() => (at === null ? dispatch(loadShow({ id, at })) : pin(null))}>{error}</Problem>
+      )}
+      {ready ? <View id={id} at={at} pin={pin} /> : !error && <Busy>Opening the stage</Busy>}
+    </>
+  );
+}
+
+function Shell() {
+  const { status } = useSelector((s) => s.session),
+    dispatch = useDispatch();
+  useEffect(() => void dispatch(restore()), [dispatch]);
+  if (status === "checking") return <Busy>Checking your session</Busy>;
+  if (status !== "active") return <Login />;
+  return (
+    <>
+      <Header />
+      <main id="content">
+        <Routes>
+          <Route path="/show/:id/stage" element={<ShowFrame view={Stage} />} />
+          <Route path="/show/:id/score" element={<ShowFrame view={Editor} />} />
+          <Route path="/show/:id/policy" element={<ShowFrame view={PolicyView} />} />
+          <Route path="/show/:id/journal" element={<ShowFrame view={Journal} />} />
+          <Route path="/studio" element={<Studio />} />
+          <Route path="/lab" element={<Lab />} />
+          <Route path="*" element={<Navigate to="/show/night/stage" replace />} />
+        </Routes>
+      </main>
+      <Feedback />
+    </>
   );
 }
 createRoot(document.getElementById("root")).render(
   <Provider store={store}>
-    <Studio />
+    <BrowserRouter>
+      <Shell />
+    </BrowserRouter>
   </Provider>,
 );
