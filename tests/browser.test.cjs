@@ -109,3 +109,32 @@ test("a caretaker can compare movement with a stall using only the keyboard", as
   await p.getByText("The seal does not appear.").waitFor();
   await p.context().close();
 });
+test("the director imports an examiner's model and starts a show with it", async () => {
+  const model = structuredClone(require("../data/models/logit-2.json"));
+  model.version = name("examiner");
+  model.w = model.w.map((v) => v / 2);
+  const file = (body) => ({
+    name: "model.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(body)),
+  });
+  const p = await desk("director", "/lab");
+  await p
+    .getByLabel("Import a fixed model")
+    .setInputFiles(file({ version: "x" }));
+  await p.getByText("Model must be a logit").waitFor();
+  await p.getByLabel("Import a fixed model").setInputFiles(file(model));
+  await p.getByText("is ready as").waitFor();
+  await p.getByRole("button", { name: "Predict", exact: true }).click();
+  await p.getByText(`${model.version}: probability`).waitFor();
+  const id = name("j");
+  await p.goto(app.base + "/show/night/score");
+  await p.getByRole("button", { name: "Check feasibility" }).click();
+  await p.getByLabel("New show name").fill(id);
+  await p.getByLabel("Lighting model").selectOption({ label: model.version });
+  await p.getByRole("button", { name: "Create show with this score" }).click();
+  await p.waitForURL(`**/show/${id}/stage`);
+  await p.goto(app.base + `/show/${id}/policy`);
+  await p.getByText(`The Twins, v0, ${model.version}`).waitFor();
+  await p.context().close();
+});

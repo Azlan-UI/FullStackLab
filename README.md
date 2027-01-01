@@ -58,7 +58,7 @@ npm ci && npm run build && node --env-file=.env dist/migrate.js && node --env-fi
 | Command | Purpose |
 | --- | --- |
 | `npm test` | 33 engine tests and 21 API tests on real PostgreSQL and Redis |
-| `npm run test:browser` | 4 browser journeys |
+| `npm run test:browser` | 5 browser journeys |
 | `npm run train`, `npm run evaluate` | repeat the lighting experiment, compare offline and deployed predictions |
 | `npm run field -- data/premiere.json <show>` | play a command file through the three desks |
 | `npm run replay -- <journal.json> [version]` | rebuild a show from an exported journal and name the first divergence |

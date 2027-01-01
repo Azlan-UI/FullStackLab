@@ -1,3 +1,4 @@
+import { useSelector } from "react-redux";
 import React, { useEffect, useState } from "react";
 import { http } from "../store";
 import { Busy, Problem } from "../parts";
@@ -14,7 +15,25 @@ export function Lab() {
       modelId: "",
     }),
     [answer, setAnswer] = useState(null),
-    [agree, setAgree] = useState(null);
+    [agree, setAgree] = useState(null),
+    [added, setAdded] = useState("");
+  const role = useSelector((s) => s.session.role);
+  const importModel = async (file) => {
+    setError("");
+    setAdded("");
+    try {
+      const saved = await http("/api/models", {
+        model: JSON.parse(await file.text()),
+      });
+      setModels(await http("/api/models"));
+      setInput((i) => ({ ...i, modelId: saved.id }));
+      setAdded(
+        `Model ${saved.version ?? ""} is ready as ${saved.id}. Choose it here, on the Policy page, or for a new show.`,
+      );
+    } catch (x) {
+      setError(x.message);
+    }
+  };
   const load = () => {
     setError("");
     Promise.all([http("/api/evaluation"), http("/api/models")]).then(
@@ -173,6 +192,21 @@ export function Lab() {
       </section>
       <section>
         <h2>Ask the deployed model</h2>
+        {role === "director" && (
+          <div className="row">
+            <label className="file">
+              Import a fixed model
+              <input
+                type="file"
+                accept="application/json"
+                onChange={(e) =>
+                  e.target.files[0] && importModel(e.target.files[0])
+                }
+              />
+            </label>
+            {added && <p role="status">{added}</p>}
+          </div>
+        )}
         <form className="row" onSubmit={ask}>
           {[
             ["contrast", 100],

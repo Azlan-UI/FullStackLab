@@ -82,12 +82,14 @@ export function Editor({ id }) {
     [error, setError] = useState(""),
     [name, setName] = useState(""),
     [library, setLibrary] = useState([]),
-    [changes, setChanges] = useState([]);
+    [models, setModels] = useState([]),
+    [modelId, setModelId] = useState("");
   useEffect(() => {
     setDraft(strip(score));
     setResult(null);
     setProposal(null);
     http("/api/scores").then(setLibrary, (e) => setError(e.message));
+    http("/api/models").then(setModels, (e) => setError(e.message));
   }, [score.id]);
   const edit = (next) => {
     setDraft((d) => ({ ...d, ...next }));
@@ -110,7 +112,10 @@ export function Editor({ id }) {
   const analyse = () =>
     run("analyse", async () => {
       const began = draft;
-      const r = await http("/api/scores/analyse", { score: began });
+      const r = await http("/api/scores/analyse", {
+        score: began,
+        ...(modelId ? { modelId } : {}),
+      });
       setResult(r);
     });
   const propose = () =>
@@ -119,13 +124,19 @@ export function Editor({ id }) {
     );
   const create = (body, label) =>
     run("create", async () => {
-      const saved = await http("/api/scores", {
-        score: body,
-        parentId: score.id,
+      const scoreId = body
+        ? (await http("/api/scores", { score: body, parentId: score.id })).id
+        : score.id;
+      await http("/api/shows", {
+        id: name,
+        scoreId,
+        ...(modelId ? { modelId } : {}),
       });
-      await http("/api/shows", { id: name, scoreId: saved.id });
       dispatch(
-        say({ status: "accepted", message: `${label} saved as ${saved.id}` }),
+        say({
+          status: "accepted",
+          message: `${label} ${name} created with score ${scoreId}`,
+        }),
       );
       navigate(`/show/${name}/stage`);
     });
@@ -158,6 +169,19 @@ export function Editor({ id }) {
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
+    </label>
+  );
+  const modelField = (
+    <label>
+      Lighting model
+      <select value={modelId} onChange={(e) => setModelId(e.target.value)}>
+        <option value="">Operational</option>
+        {models.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.version}
+          </option>
+        ))}
+      </select>
     </label>
   );
   const named = /^[a-z0-9-]{1,40}$/.test(name) && name !== id;
@@ -416,27 +440,25 @@ export function Editor({ id }) {
               </div>
             </>
           )}
-          {role === "director" && result.guaranteed && !untouched && (
+          {role === "director" && (
             <div className="row">
               {nameField}
+              {modelField}
               <button
-                className="primary"
+                className={result.guaranteed ? "primary" : ""}
                 disabled={!named || !!busy}
-                onClick={() => create(draft, "Revision")}
+                onClick={() =>
+                  create(
+                    untouched ? null : draft,
+                    result.guaranteed ? "Show" : "Challenge",
+                  )
+                }
               >
-                Save revision and create show
-              </button>
-            </div>
-          )}
-          {role === "director" && !result.guaranteed && !untouched && (
-            <div className="row">
-              {nameField}
-              <button
-                type="button"
-                disabled={!named || !!busy}
-                onClick={() => create(draft, "Challenge")}
-              >
-                Save challenge as a Dark show
+                {result.guaranteed
+                  ? untouched
+                    ? "Create show with this score"
+                    : "Save revision and create show"
+                  : "Save challenge as a Dark show"}
               </button>
             </div>
           )}
