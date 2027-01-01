@@ -6,7 +6,10 @@ async function main() {
   await db.initialize();
   const guard = db.createQueryRunner();
   try {
-    await guard.query("SELECT pg_advisory_lock(727001)");
+    // Held by a transaction, because a pooler may run a later unlock on another connection.
+    await guard.startTransaction();
+    await guard.query("SET LOCAL lock_timeout = '60s'");
+    await guard.query("SELECT pg_advisory_xact_lock(727002)");
     const done = await db.runMigrations();
     await seed();
     console.log(
@@ -14,7 +17,7 @@ async function main() {
       done.map((m) => m.name),
     );
   } finally {
-    await guard.query("SELECT pg_advisory_unlock(727001)").catch(() => {});
+    await guard.rollbackTransaction().catch(() => {});
     await guard.release();
     await db.destroy();
   }
