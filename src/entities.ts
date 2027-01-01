@@ -1,16 +1,27 @@
-import { Column, Entity, Index, PrimaryColumn, PrimaryGeneratedColumn } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  PrimaryColumn,
+  PrimaryGeneratedColumn,
+} from "typeorm";
 import type { Edit } from "./planner";
 import type { Position, Score } from "./tower";
 import type { CommandData } from "./show";
 
-export type State = Position & { phase: string; version: number; pending: number[] };
+export type State = Position & {
+  phase: string;
+  version: number;
+  pending: number[];
+};
 
 @Entity("score")
 export class ScoreRow {
   @PrimaryColumn({ type: "varchar" }) id!: string;
   @Column({ type: "varchar" }) title!: string;
   @Column("simple-json") body!: Score;
-  @Column({ name: "parent_id", type: "varchar", nullable: true }) parentId!: string | null;
+  @Column({ name: "parent_id", type: "varchar", nullable: true }) parentId!:
+    string | null;
   @Column("simple-json", { nullable: true }) edits!: Edit[] | null;
   @Column({ type: "varchar" }) at!: string;
 }
@@ -27,7 +38,8 @@ export class Show {
   @Column("simple-json") state!: State;
   @Column({ name: "score_id", type: "varchar" }) scoreId!: string;
   @Column({ name: "model_id", type: "varchar" }) modelId!: string;
-  @Column({ name: "parent_show", type: "varchar", nullable: true }) parentShow!: string | null;
+  @Column({ name: "parent_show", type: "varchar", nullable: true })
+  parentShow!: string | null;
 }
 @Entity("decision")
 @Index(["show", "version"], { unique: true })
@@ -43,7 +55,8 @@ export class Decision {
   @Column("simple-json", { nullable: true }) response!: unknown;
   @Column({ name: "score_id", type: "varchar" }) scoreId!: string;
   @Column({ name: "model_id", type: "varchar" }) modelId!: string;
-  @Column({ name: "request_id", type: "varchar", nullable: true }) requestId!: string | null;
+  @Column({ name: "request_id", type: "varchar", nullable: true }) requestId!:
+    string | null;
   @Column({ type: "varchar" }) at!: string;
 }
 @Entity("revoked_session")

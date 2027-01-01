@@ -9,7 +9,10 @@ async function main() {
     await guard.query("SELECT pg_advisory_lock(727001)");
     const done = await db.runMigrations();
     await seed();
-    console.log(`Applied ${done.length} migration(s)`, done.map((m) => m.name));
+    console.log(
+      `Applied ${done.length} migration(s)`,
+      done.map((m) => m.name),
+    );
   } finally {
     await guard.query("SELECT pg_advisory_unlock(727001)").catch(() => {});
     await guard.release();

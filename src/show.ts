@@ -1,11 +1,35 @@
 // Performance decisions: who may do what, when, and with which result.
-import { BadRequestException, ConflictException, ForbiddenException } from "@nestjs/common";
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString, Length, Matches, Max, Min } from "class-validator";
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from "@nestjs/common";
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  Max,
+  Min,
+} from "class-validator";
 import type { State } from "./entities";
 import { Model } from "./light";
 import { Policy, choiceAt, valueAt } from "./planner";
 import { compareValue, judge, routes } from "./policy";
-import { Score, cueDifference, label, opening, project, step, wall } from "./tower";
+import {
+  Score,
+  cueDifference,
+  label,
+  opening,
+  project,
+  step,
+  wall,
+} from "./tower";
 
 export const ROLES = ["director", "operator", "critic"];
 export const AUTHORITY: Record<string, string> = {
@@ -23,19 +47,39 @@ export class Command {
   @Matches(/^[A-Za-z0-9_-]{1,80}$/) key!: string;
   @IsInt() @Min(0) version!: number;
   @IsIn(Object.keys(AUTHORITY)) action!: string;
-  @IsOptional() @IsArray() @ArrayMinSize(2) @ArrayMaxSize(4) @IsInt({ each: true }) @Min(0, { each: true }) @Max(17, { each: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(2)
+  @ArrayMaxSize(4)
+  @IsInt({ each: true })
+  @Min(0, { each: true })
+  @Max(17, { each: true })
   target?: number[];
   @IsOptional() @IsInt() @Min(-1) @Max(3) stall?: number;
 }
-export type CommandData = { action: string; key: string; version: number; target?: number[]; stall?: number };
+export type CommandData = {
+  action: string;
+  key: string;
+  version: number;
+  target?: number[];
+  stall?: number;
+};
 
 /** The full validated meaning of a command, in a fixed field order. */
 export function normalise(c: Command): CommandData {
   const has = { target: c.target != null, stall: c.stall != null };
   if (has.target !== (c.action === "queue"))
-    throw new BadRequestException(has.target ? `target does not belong to ${c.action}` : "queue needs a target");
+    throw new BadRequestException(
+      has.target
+        ? `target does not belong to ${c.action}`
+        : "queue needs a target",
+    );
   if (has.stall !== (c.action === "record"))
-    throw new BadRequestException(has.stall ? `stall does not belong to ${c.action}` : "record needs a stall index (-1 for full execution)");
+    throw new BadRequestException(
+      has.stall
+        ? `stall does not belong to ${c.action}`
+        : "record needs a stall index (-1 for full execution)",
+    );
   return {
     action: c.action,
     key: c.key,
@@ -44,31 +88,56 @@ export function normalise(c: Command): CommandData {
     ...(has.stall ? { stall: c.stall } : {}),
   };
 }
-export const sameCommand = (a: CommandData, b: CommandData) => JSON.stringify(a) === JSON.stringify(b);
+export const sameCommand = (a: CommandData, b: CommandData) =>
+  JSON.stringify(a) === JSON.stringify(b);
 export function authorise(action: string, actor: string) {
-  if (AUTHORITY[action] !== actor) throw new ForbiddenException(`Only the ${AUTHORITY[action]} may ${action}`);
+  if (AUTHORITY[action] !== actor)
+    throw new ForbiddenException(`Only the ${AUTHORITY[action]} may ${action}`);
 }
-export const dark = (score: Score): State => ({ phase: "Dark", version: 0, pending: [], ...opening(score) });
+export const dark = (score: Score): State => ({
+  phase: "Dark",
+  version: 0,
+  pending: [],
+  ...opening(score),
+});
 
 /** Returns the next state or throws. Never changes its input. */
-export function decide(score: Score, model: Model, policy: Policy | null, before: State, c: CommandData, actor: string): State {
+export function decide(
+  score: Score,
+  model: Model,
+  policy: Policy | null,
+  before: State,
+  c: CommandData,
+  actor: string,
+): State {
   authorise(c.action, actor);
   if (c.version !== before.version)
-    throw new ConflictException(`Version conflict: the show is at version ${before.version}, not ${c.version}`);
+    throw new ConflictException(
+      `Version conflict: the show is at version ${before.version}, not ${c.version}`,
+    );
   const s = structuredClone(before),
     H = score.haze.length;
-  const unavailable = () => new ConflictException(`Cannot ${c.action} while the show is ${s.phase} at beat ${s.tick} of ${H}`);
+  const unavailable = () =>
+    new ConflictException(
+      `Cannot ${c.action} while the show is ${s.phase} at beat ${s.tick} of ${H}`,
+    );
   if (c.action === "open") {
     if (s.phase !== "Dark") throw unavailable();
-    if (!policy || !valueAt(policy, s)) throw new ConflictException("This score has no guaranteed performance, so it cannot be opened");
+    if (!policy || !valueAt(policy, s))
+      throw new ConflictException(
+        "This score has no guaranteed performance, so it cannot be opened",
+      );
     s.phase = "Live";
   } else if (c.action === "queue") {
     if (s.phase !== "Live" || s.tick >= H) throw unavailable();
-    if (c.target!.length !== s.cells.length) throw new BadRequestException(`target needs ${s.cells.length} cells`);
+    if (c.target!.length !== s.cells.length)
+      throw new BadRequestException(`target needs ${s.cells.length} cells`);
     const j = judge(score, model, policy!, s, c.target!);
     if (!j.admissible) {
       const o = j.outcomes.find((x) => x.value === null)!;
-      throw new ConflictException(`Inadmissible target. ${o.outcome}: ${o.reason}`);
+      throw new ConflictException(
+        `Inadmissible target. ${o.outcome}: ${o.reason}`,
+      );
     }
     s.pending = c.target!;
     s.phase = "Pending";
@@ -107,16 +176,31 @@ export function review(
   score: Score,
   model: Model,
   policy: Policy,
-  events: { version: number; actor: string; command: CommandData; snapshot: State }[],
+  events: {
+    version: number;
+    actor: string;
+    command: CommandData;
+    snapshot: State;
+  }[],
 ) {
   let s = dark(score),
     divergence: { version: number; reason: string } | null = null;
   const beats = [];
-  let queued: { preferred: number[] | null; target: number[]; version: number } | null = null;
+  let queued: {
+    preferred: number[] | null;
+    target: number[];
+    version: number;
+  } | null = null;
   for (const e of events) {
     try {
-      if (e.version !== s.version + 1) throw new Error("Versions are not consecutive");
-      if (e.command.action === "queue") queued = { preferred: choiceAt(policy, s), target: e.command.target!, version: e.version };
+      if (e.version !== s.version + 1)
+        throw new Error("Versions are not consecutive");
+      if (e.command.action === "queue")
+        queued = {
+          preferred: choiceAt(policy, s),
+          target: e.command.target!,
+          version: e.version,
+        };
       const from = s;
       s = decide(score, model, policy, s, e.command, e.actor);
       if (e.command.action === "record") {
@@ -137,9 +221,22 @@ export function review(
           cue: f.cue ? "matched" : "none",
         });
       }
-      const keys: (keyof State)[] = ["phase", "version", "cells", "tick", "energy", "loss", "fault", "pending", "previous"];
-      const bad = keys.find((k) => JSON.stringify(e.snapshot[k]) !== JSON.stringify(s[k]));
-      if (bad) throw new Error(`Stored ${bad} differs from the recalculated value`);
+      const keys: (keyof State)[] = [
+        "phase",
+        "version",
+        "cells",
+        "tick",
+        "energy",
+        "loss",
+        "fault",
+        "pending",
+        "previous",
+      ];
+      const bad = keys.find(
+        (k) => JSON.stringify(e.snapshot[k]) !== JSON.stringify(s[k]),
+      );
+      if (bad)
+        throw new Error(`Stored ${bad} differs from the recalculated value`);
     } catch (err) {
       divergence = { version: e.version, reason: (err as Error).message };
       break;
@@ -156,11 +253,23 @@ export function review(
     total,
     guaranteed,
     withinGuarantee: complete ? compareValue(total, guaranteed) <= 0 : null,
-    classification: !complete || divergence ? "Incomplete" : other ? "Valid alternative performance" : "Follows the preferred policy",
-    firstAlternative: other ? { beat: other.beat, queued: other.target, preferred: other.preferred } : null,
-    stall: events.find((e) => e.command.action === "record" && e.command.stall! >= 0)?.command.stall ?? null,
-    stalledCube: ((x) => (x === undefined ? null : label(x)))(events.find((e) => (e.command.stall ?? -1) >= 0)?.command.stall),
-    uninterrupted: routes(score, model, policy, dark(score)).uninterrupted?.total ?? null,
+    classification:
+      !complete || divergence
+        ? "Incomplete"
+        : other
+          ? "Valid alternative performance"
+          : "Follows the preferred policy",
+    firstAlternative: other
+      ? { beat: other.beat, queued: other.target, preferred: other.preferred }
+      : null,
+    stall:
+      events.find((e) => e.command.action === "record" && e.command.stall! >= 0)
+        ?.command.stall ?? null,
+    stalledCube: ((x) => (x === undefined ? null : label(x)))(
+      events.find((e) => (e.command.stall ?? -1) >= 0)?.command.stall,
+    ),
+    uninterrupted:
+      routes(score, model, policy, dark(score)).uninterrupted?.total ?? null,
     beats,
     state: s,
   };

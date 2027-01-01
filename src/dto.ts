@@ -1,15 +1,40 @@
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsInt, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString, Matches, Max, Min } from "class-validator";
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from "class-validator";
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 const SHOW = /^[a-z0-9-]{1,40}$/;
 const HASH = /^[a-f0-9]{16}$/;
 export class Preview {
-  @IsArray() @ArrayMinSize(2) @ArrayMaxSize(4) @IsInt({ each: true }) target!: number[];
+  @IsArray()
+  @ArrayMinSize(2)
+  @ArrayMaxSize(4)
+  @IsInt({ each: true })
+  target!: number[];
   @IsOptional() @IsInt() @Min(-1) @Max(3) stall?: number;
   @IsOptional() @IsInt() @Min(0) at?: number;
 }
 export class FreePreview extends Preview {
   @IsObject() score!: object;
-  @IsOptional() @IsArray() @ArrayMinSize(2) @ArrayMaxSize(4) @IsInt({ each: true }) @Min(0, { each: true }) @Max(17, { each: true }) cells?: number[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(2)
+  @ArrayMaxSize(4)
+  @IsInt({ each: true })
+  @Min(0, { each: true })
+  @Max(17, { each: true })
+  cells?: number[];
   @IsOptional() @IsInt() @Min(0) @Max(8) tick?: number;
   @IsOptional() @IsBoolean() fault?: boolean;
 }
@@ -39,7 +64,10 @@ export class LightInput {
 @Injectable()
 export class ShowName implements PipeTransform {
   transform(v: string) {
-    if (!SHOW.test(v)) throw new BadRequestException("Show names use 1 to 40 lowercase letters, digits or hyphens");
+    if (!SHOW.test(v))
+      throw new BadRequestException(
+        "Show names use 1 to 40 lowercase letters, digits or hyphens",
+      );
     return v;
   }
 }
@@ -47,7 +75,8 @@ export class ShowName implements PipeTransform {
 export class Version implements PipeTransform {
   transform(v?: string) {
     if (v === undefined) return undefined;
-    if (!/^\d{1,9}$/.test(v)) throw new BadRequestException("Version must be a whole number");
+    if (!/^\d{1,9}$/.test(v))
+      throw new BadRequestException("Version must be a whole number");
     return Number(v);
   }
 }

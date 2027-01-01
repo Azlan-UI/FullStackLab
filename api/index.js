@@ -17,6 +17,12 @@ module.exports = async (req, res) => {
     console.error("Start-up failed:", e.message);
     res.statusCode = 503;
     res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify({ statusCode: 503, error: "UNAVAILABLE", message: "The service could not start" }));
+    res.end(
+      JSON.stringify({
+        statusCode: 503,
+        error: "UNAVAILABLE",
+        message: "The service could not start",
+      }),
+    );
   }
 };

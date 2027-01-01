@@ -12,7 +12,8 @@ export function probability(m: Model, s: Light): number {
   if (m.kind === "constant") return m.p!;
   if (m.kind === "grid") {
     const g = m.cells!,
-      bin = (v: number, max: number, n: number) => Math.min(n - 1, Math.floor((v / max) * n));
+      bin = (v: number, max: number, n: number) =>
+        Math.min(n - 1, Math.floor((v / max) * n));
     return g[bin(s.contrast, 100, g.length)][bin(s.focus, 100, g[0].length)][
       bin(s.haze, 25, g[0][0].length)
     ];
@@ -29,6 +30,10 @@ export function validateModel(m: unknown): m is Model {
   if (!v || typeof v.version !== "string" || !v.version) return false;
   if (v.kind === "constant") return prob(v.p);
   if (v.kind === "grid")
-    return Array.isArray(v.cells) && v.cells.length > 0 && v.cells.flat(2).every(prob);
+    return (
+      Array.isArray(v.cells) &&
+      v.cells.length > 0 &&
+      v.cells.flat(2).every(prob)
+    );
   return Array.isArray(v.w) && v.w.length === 4 && v.w.every(Number.isFinite);
 }

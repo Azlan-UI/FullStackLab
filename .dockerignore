@@ -8,3 +8,8 @@ coverage
 *.log
 
 exports/
+.github
+evidence
+submission
+tests
+*.pdf

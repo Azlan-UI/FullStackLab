@@ -5,14 +5,20 @@
   "scripts": {
     "build": "tsc && vite build web --outDir ../public --emptyOutDir",
     "start": "node dist/main.js",
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test tests/engine.test.cjs tests/api.test.cjs",
     "smoke": "node scripts/rehearsal.cjs",
     "train": "node scripts/train.cjs",
     "load": "node scripts/load.cjs",
     "field": "node scripts/field.cjs",
     "replay": "node scripts/replay.cjs",
     "evaluate": "node scripts/evaluate.cjs",
-    "check": "prettier --check src web scripts tests && tsc --noEmit"
+    "check": "prettier --check src web scripts tests && tsc --noEmit",
+    "migrate": "node dist/migrate.js",
+    "test:unit": "node --test tests/engine.test.cjs",
+    "test:api": "node --test tests/api.test.cjs",
+    "test:browser": "node --test tests/browser.test.cjs",
+    "verify": "node scripts/verify.cjs",
+    "format": "prettier --write src web scripts tests api"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.16",

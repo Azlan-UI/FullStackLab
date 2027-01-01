@@ -1,0 +1,47 @@
+{
+  "at": "2027-01-01T04:33:30.446Z",
+  "base": "http://127.0.0.1:8080",
+  "mode": "interrupted",
+  "seed": 2026,
+  "clients": 20,
+  "operations": 1000,
+  "seconds": 41.5,
+  "perSecond": 24.1,
+  "warmReads": {
+    "count": 100,
+    "p50": 3.8,
+    "p95": 5
+  },
+  "all": {
+    "p50": 6.6,
+    "p95": 29.8
+  },
+  "reads": {
+    "count": 820,
+    "p50": 5.7,
+    "p95": 12.4
+  },
+  "writes": {
+    "count": 180,
+    "p50": 18.6,
+    "p95": 90.4
+  },
+  "failures": 0,
+  "failureRate": 0,
+  "expectedConflicts": 20,
+  "unexpectedConflicts": 0,
+  "retries": 0,
+  "recoveredByRetry": 0,
+  "perInstance": {
+    "west": 150,
+    "east": 850
+  },
+  "redundancyLostSeconds": 39.5,
+  "reconciliation": {
+    "accepted": 160,
+    "journalEntries": 160,
+    "agrees": true,
+    "replayed": true
+  },
+  "passed": true
+}

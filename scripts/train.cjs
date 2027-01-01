@@ -13,7 +13,10 @@ const fit = between(1, 75),
 const features = (s) => [1, s.contrast / 100, s.focus / 100, s.haze / 25];
 
 function constant(data) {
-  return { kind: "constant", p: data.reduce((n, r) => n + r.visible, 0) / data.length };
+  return {
+    kind: "constant",
+    p: data.reduce((n, r) => n + r.visible, 0) / data.length,
+  };
 }
 // Newton's method on the log-likelihood. Converges to the unique maximum.
 function logit(data) {
@@ -50,34 +53,47 @@ function logit(data) {
 function grid(data) {
   const n = [4, 4, 3],
     base = constant(data).p,
-    sum = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => Array.from({ length: 3 }, () => [0, 0])));
+    sum = Array.from({ length: 4 }, () =>
+      Array.from({ length: 4 }, () => Array.from({ length: 3 }, () => [0, 0])),
+    );
   const bin = (v, max, k) => Math.min(k - 1, Math.floor((v / max) * k));
   for (const r of data) {
-    const c = sum[bin(r.contrast, 100, n[0])][bin(r.focus, 100, n[1])][bin(r.haze, 25, n[2])];
+    const c =
+      sum[bin(r.contrast, 100, n[0])][bin(r.focus, 100, n[1])][
+        bin(r.haze, 25, n[2])
+      ];
     c[0] += r.visible;
     c[1]++;
   }
   return {
     kind: "grid",
-    cells: sum.map((a) => a.map((b) => b.map(([y, m]) => +((y + 5 * base) / (m + 5)).toFixed(10)))),
+    cells: sum.map((a) =>
+      a.map((b) => b.map(([y, m]) => +((y + 5 * base) / (m + 5)).toFixed(10))),
+    ),
   };
 }
 function predict(m, s) {
   if (m.kind === "constant") return m.p;
   if (m.kind === "grid") {
     const bin = (v, max, k) => Math.min(k - 1, Math.floor((v / max) * k));
-    return m.cells[bin(s.contrast, 100, 4)][bin(s.focus, 100, 4)][bin(s.haze, 25, 3)];
+    return m.cells[bin(s.contrast, 100, 4)][bin(s.focus, 100, 4)][
+      bin(s.haze, 25, 3)
+    ];
   }
-  return 1 / (1 + Math.exp(-features(s).reduce((a, v, i) => a + v * m.w[i], 0)));
+  return (
+    1 / (1 + Math.exp(-features(s).reduce((a, v, i) => a + v * m.w[i], 0)))
+  );
 }
-const mse = (m, data) => data.reduce((n, r) => n + (predict(m, r) - r.visible) ** 2, 0) / data.length;
+const mse = (m, data) =>
+  data.reduce((n, r) => n + (predict(m, r) - r.visible) ** 2, 0) / data.length;
 function bands(m, data) {
   const b = Array.from({ length: 5 }, () => []);
   for (const r of data) {
     const p = predict(m, r);
     b[Math.min(4, Math.floor(p * 5))].push([p, r.visible]);
   }
-  const mean = (a, k) => (a.length ? a.reduce((n, v) => n + v[k], 0) / a.length : null);
+  const mean = (a, k) =>
+    a.length ? a.reduce((n, v) => n + v[k], 0) / a.length : null;
   return b.map((a, i) => ({
     from: i / 5,
     to: (i + 1) / 5,
@@ -88,7 +104,10 @@ function bands(m, data) {
   }));
 }
 const families = { constant, logit, grid };
-const report = { protocol: "fit 1-75, select 76-90, refit 1-90, evaluate 91-140", methods: {} };
+const report = {
+  protocol: "fit 1-75, select 76-90, refit 1-90, evaluate 91-140",
+  methods: {},
+};
 for (const [name, train] of Object.entries(families)) {
   const first = train(fit);
   report.methods[name] = {
@@ -97,7 +116,9 @@ for (const [name, train] of Object.entries(families)) {
     selectionError: mse(first, select),
   };
 }
-const chosen = Object.entries(report.methods).sort((a, b) => a[1].selectionError - b[1].selectionError)[0][0];
+const chosen = Object.entries(report.methods).sort(
+  (a, b) => a[1].selectionError - b[1].selectionError,
+)[0][0];
 report.selected = chosen;
 const dataId = createHash("sha256").update(raw).digest("hex").slice(0, 16);
 fs.mkdirSync("data/models", { recursive: true });
@@ -108,10 +129,18 @@ for (const [name, train] of Object.entries(families)) {
     features: ["1", "contrast/100", "focus/100", "haze/25"],
     trainingSessions: "1-90",
     trainingRows: refit.length,
-    calibration: { dataset: "data/studio.json", sha256: dataId, sessions: "91-140" },
+    calibration: {
+      dataset: "data/studio.json",
+      sha256: dataId,
+      sessions: "91-140",
+    },
   };
-  fs.writeFileSync(`data/models/${m.version}.json`, JSON.stringify(m, null, 2) + "\n");
-  if (name === chosen) fs.writeFileSync("data/model.json", JSON.stringify(m, null, 2) + "\n");
+  fs.writeFileSync(
+    `data/models/${m.version}.json`,
+    JSON.stringify(m, null, 2) + "\n",
+  );
+  if (name === chosen)
+    fs.writeFileSync("data/model.json", JSON.stringify(m, null, 2) + "\n");
   Object.assign(report.methods[name], {
     version: m.version,
     finalCount: final.length,
@@ -119,7 +148,9 @@ for (const [name, train] of Object.entries(families)) {
     bands: bands(m, final),
   });
   if (name === chosen) {
-    const sessions = Array.from({ length: 50 }, (_, i) => between(91 + i, 91 + i)).map((d) => ({
+    const sessions = Array.from({ length: 50 }, (_, i) =>
+      between(91 + i, 91 + i),
+    ).map((d) => ({
       session: d[0].batch,
       count: d.length,
       error: mse(m, d),
@@ -127,7 +158,10 @@ for (const [name, train] of Object.entries(families)) {
       observed: d.reduce((n, r) => n + r.visible, 0) / d.length,
     }));
     report.worstSession = sessions.sort((a, b) => b.error - a.error)[0];
-    report.worstSession.rows = between(report.worstSession.session, report.worstSession.session).map((r) => ({
+    report.worstSession.rows = between(
+      report.worstSession.session,
+      report.worstSession.session,
+    ).map((r) => ({
       ...r,
       p: predict(m, r),
     }));
@@ -141,10 +175,16 @@ for (const [name, train] of Object.entries(families)) {
   }
 }
 report.dataset = { sha256: dataId, rows: rows.length, sessions: 140 };
-fs.writeFileSync("data/evaluation.json", JSON.stringify(report, null, 2) + "\n");
+fs.writeFileSync(
+  "data/evaluation.json",
+  JSON.stringify(report, null, 2) + "\n",
+);
 console.log("selected", chosen);
 console.table(
   Object.fromEntries(
-    Object.entries(report.methods).map(([k, v]) => [k, { selection: v.selectionError, final: v.finalError, n: v.finalCount }]),
+    Object.entries(report.methods).map(([k, v]) => [
+      k,
+      { selection: v.selectionError, final: v.finalError, n: v.finalCount },
+    ]),
   ),
 );

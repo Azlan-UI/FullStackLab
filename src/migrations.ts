@@ -5,7 +5,9 @@ import { defaultScore, shippedModels, shippedScores } from "./library";
 export class Baseline1767200000000 implements MigrationInterface {
   name = "Baseline1767200000000";
   async up(q: QueryRunner) {
-    await q.query(`CREATE TABLE IF NOT EXISTS show (id varchar PRIMARY KEY, state text NOT NULL)`);
+    await q.query(
+      `CREATE TABLE IF NOT EXISTS show (id varchar PRIMARY KEY, state text NOT NULL)`,
+    );
     await q.query(`CREATE TABLE IF NOT EXISTS decision (
       seq serial PRIMARY KEY, show varchar NOT NULL REFERENCES show(id),
       version integer NOT NULL, actor varchar NOT NULL, key varchar NOT NULL,
@@ -28,11 +30,19 @@ export class Evidence1767210000000 implements MigrationInterface {
       edits text, "at" varchar NOT NULL)`);
     await q.query(`CREATE TABLE model (
       id varchar PRIMARY KEY, version varchar NOT NULL, body text NOT NULL, "at" varchar NOT NULL)`);
-    await q.query(`CREATE TABLE revoked_session (jti varchar PRIMARY KEY, expires_at integer NOT NULL)`);
+    await q.query(
+      `CREATE TABLE revoked_session (jti varchar PRIMARY KEY, expires_at integer NOT NULL)`,
+    );
     for (const s of shippedScores)
-      await q.query(`INSERT INTO score (id,title,body,"at") VALUES ($1,$2,$3,$4)`, [s.id, s.body.title, JSON.stringify(s.body), now]);
+      await q.query(
+        `INSERT INTO score (id,title,body,"at") VALUES ($1,$2,$3,$4)`,
+        [s.id, s.body.title, JSON.stringify(s.body), now],
+      );
     for (const m of shippedModels)
-      await q.query(`INSERT INTO model (id,version,body,"at") VALUES ($1,$2,$3,$4)`, [m.id, m.body.version, JSON.stringify(m.body), now]);
+      await q.query(
+        `INSERT INTO model (id,version,body,"at") VALUES ($1,$2,$3,$4)`,
+        [m.id, m.body.version, JSON.stringify(m.body), now],
+      );
     await q.query(`ALTER TABLE show ADD COLUMN score_id varchar REFERENCES score(id) ON DELETE RESTRICT,
       ADD COLUMN model_id varchar REFERENCES model(id) ON DELETE RESTRICT,
       ADD COLUMN parent_show varchar REFERENCES show(id) ON DELETE RESTRICT`);
@@ -42,14 +52,20 @@ export class Evidence1767210000000 implements MigrationInterface {
     // Rows written by the baseline used one score per database and the starter model.
     const old = shippedModels.find((m) => m.body.version === "logit-1")!.id;
     for (const t of ["show", "decision"])
-      await q.query(`UPDATE ${t} SET score_id = $1, model_id = $2 WHERE score_id IS NULL`, [defaultScore.id, old]);
+      await q.query(
+        `UPDATE ${t} SET score_id = $1, model_id = $2 WHERE score_id IS NULL`,
+        [defaultScore.id, old],
+      );
     // The baseline never stored the previous pose. Recover it from the journal.
     for (const { id } of await q.query(`SELECT id FROM show`)) {
       let before: number[] | null = null,
         tick = 0,
         cells: number[] = defaultScore.body.home,
         last: unknown = null;
-      for (const r of await q.query(`SELECT seq, snapshot FROM decision WHERE show = $1 ORDER BY version`, [id])) {
+      for (const r of await q.query(
+        `SELECT seq, snapshot FROM decision WHERE show = $1 ORDER BY version`,
+        [id],
+      )) {
         const s = JSON.parse(r.snapshot);
         if (s.tick > tick) {
           before = cells;
@@ -57,12 +73,21 @@ export class Evidence1767210000000 implements MigrationInterface {
           tick = s.tick;
         }
         last = { ...s, previous: before };
-        await q.query(`UPDATE decision SET snapshot = $1 WHERE seq = $2`, [JSON.stringify(last), r.seq]);
+        await q.query(`UPDATE decision SET snapshot = $1 WHERE seq = $2`, [
+          JSON.stringify(last),
+          r.seq,
+        ]);
       }
-      if (last) await q.query(`UPDATE show SET state = $1 WHERE id = $2`, [JSON.stringify(last), id]);
+      if (last)
+        await q.query(`UPDATE show SET state = $1 WHERE id = $2`, [
+          JSON.stringify(last),
+          id,
+        ]);
     }
     for (const t of ["show", "decision"])
-      await q.query(`ALTER TABLE ${t} ALTER COLUMN score_id SET NOT NULL, ALTER COLUMN model_id SET NOT NULL`);
+      await q.query(
+        `ALTER TABLE ${t} ALTER COLUMN score_id SET NOT NULL, ALTER COLUMN model_id SET NOT NULL`,
+      );
     await q.query(`ALTER TABLE decision ADD CHECK (version >= 1), ADD CHECK (actor IN ('director','operator','critic')),
       ADD CHECK (length(key) BETWEEN 1 AND 80)`);
     await q.query(`ALTER TABLE show ADD CHECK (id ~ '^[a-z0-9-]{1,40}$')`);
@@ -76,7 +101,9 @@ export class Evidence1767210000000 implements MigrationInterface {
       FOR EACH ROW WHEN (OLD.state::jsonb->>'phase' = 'Published') EXECUTE FUNCTION keep_evidence()`);
   }
   async down() {
-    throw new Error("Restore the previous image instead: this step only adds to the schema");
+    throw new Error(
+      "Restore the previous image instead: this step only adds to the schema",
+    );
   }
 }
 export const migrations = [Baseline1767200000000, Evidence1767210000000];

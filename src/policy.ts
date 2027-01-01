@@ -20,11 +20,22 @@ export const compareValue = (a: Value, b: Value) =>
   a === b ? 0 : !a ? 1 : !b ? -1 : a.energy - b.energy || a.loss - b.loss;
 const add = (c: { energy: number; loss: number }, v: Value): Value =>
   v && { energy: c.energy + v.energy, loss: c.loss + v.loss };
-const plain = (s: Node): Position => ({ ...s, previous: null, energy: 0, loss: 0 });
+const plain = (s: Node): Position => ({
+  ...s,
+  previous: null,
+  energy: 0,
+  loss: 0,
+});
 const keyOf = (s: Node) => `${s.tick}:${s.cells.join(",")}:${Number(s.fault)}`;
 
 /** All outcomes of one instruction and its guaranteed value. */
-export function judge(score: Score, model: Model, policy: Policy, s: Node, target: number[]) {
+export function judge(
+  score: Score,
+  model: Model,
+  policy: Policy,
+  s: Node,
+  target: number[],
+) {
   const outcomes = outcomesOf(s, target).map((stall) => {
     const f = step(score, model, plain(s), target, stall);
     const next = f.legal ? valueAt(policy, f.next!) : null;
@@ -35,7 +46,11 @@ export function judge(score: Score, model: Model, policy: Policy, s: Node, targe
       cost: f.cost,
       remaining: next,
       value: f.legal ? add(f.cost!, next) : null,
-      reason: f.legal ? (next ? null : "No guaranteed continuation from this pose") : f.reasons.join("; "),
+      reason: f.legal
+        ? next
+          ? null
+          : "No guaranteed continuation from this pose"
+        : f.reasons.join("; "),
     };
   });
   const value = outcomes.reduce<Value>(
@@ -46,8 +61,11 @@ export function judge(score: Score, model: Model, policy: Policy, s: Node, targe
 }
 
 export function decisions(score: Score, model: Model, policy: Policy, s: Node) {
-  if (s.tick >= score.haze.length) return { possible: 0, admissible: 0, preferred: null, options: [] };
-  const all = instructions(score, s.cells).map((t) => judge(score, model, policy, s, t));
+  if (s.tick >= score.haze.length)
+    return { possible: 0, admissible: 0, preferred: null, options: [] };
+  const all = instructions(score, s.cells).map((t) =>
+    judge(score, model, policy, s, t),
+  );
   return {
     possible: all.length,
     admissible: all.filter((o) => o.admissible).length,
@@ -57,7 +75,13 @@ export function decisions(score: Score, model: Model, policy: Policy, s: Node) {
 }
 
 /** The preferred route, following the outcome chosen by pick at every beat. */
-function follow(score: Score, model: Model, policy: Policy, from: Node, pick: (o: ReturnType<typeof judge>) => number) {
+function follow(
+  score: Score,
+  model: Model,
+  policy: Policy,
+  from: Node,
+  pick: (o: ReturnType<typeof judge>) => number,
+) {
   const beats = [];
   let p = plain(from);
   while (p.tick < score.haze.length) {
@@ -66,13 +90,27 @@ function follow(score: Score, model: Model, policy: Policy, from: Node, pick: (o
     const o = judge(score, model, policy, p, target);
     const stall = pick(o);
     const f = step(score, model, p, target, stall);
-    beats.push({ beat: p.tick + 1, target, stall, outcome: f.outcome, cells: f.next!.cells, energy: f.next!.energy, loss: f.next!.loss });
+    beats.push({
+      beat: p.tick + 1,
+      target,
+      stall,
+      outcome: f.outcome,
+      cells: f.next!.cells,
+      energy: f.next!.energy,
+      loss: f.next!.loss,
+    });
     p = f.next!;
   }
   return { beats, total: { energy: p.energy, loss: p.loss } };
 }
 export function routes(score: Score, model: Model, policy: Policy, s: Node) {
-  const worst = follow(score, model, policy, s, (o) => o.outcomes.find((x) => compareValue(x.value, o.value) === 0)!.stall);
+  const worst = follow(
+    score,
+    model,
+    policy,
+    s,
+    (o) => o.outcomes.find((x) => compareValue(x.value, o.value) === 0)!.stall,
+  );
   const uninterrupted = follow(score, model, policy, s, () => -1);
   return { worst, uninterrupted };
 }
@@ -92,11 +130,13 @@ export function fixedComparison(score: Score, model: Model, policy: Policy) {
         mine: Position = fixed.next!;
       let failure: string | null = null,
         failedAt: number | null = null,
-        changed: { beat: number; fixed: number[]; adaptive: number[] } | null = null;
+        changed: { beat: number; fixed: number[]; adaptive: number[] } | null =
+          null;
       for (let t = beat; t < plan.beats.length; t++) {
         const want = plan.beats[t].target,
           choice = choiceAt(policy, mine)!;
-        if (!changed && choice.join() !== want.join()) changed = { beat: t + 1, fixed: want, adaptive: choice };
+        if (!changed && choice.join() !== want.join())
+          changed = { beat: t + 1, fixed: want, adaptive: choice };
         if (!failure) {
           fixed = step(score, model, fixed.next!, want);
           if (!fixed.legal) {
@@ -109,14 +149,22 @@ export function fixedComparison(score: Score, model: Model, policy: Policy) {
       traces.push({
         stallBeat: beat,
         cube: label(stall),
-        fixed: failure ? { completed: false, failedAt, reason: failure } : { completed: true, energy: fixed.next!.energy, loss: fixed.next!.loss },
+        fixed: failure
+          ? { completed: false, failedAt, reason: failure }
+          : {
+              completed: true,
+              energy: fixed.next!.energy,
+              loss: fixed.next!.loss,
+            },
         adaptive: { completed: true, energy: mine.energy, loss: mine.loss },
         firstDifference: changed,
       });
     }
     p = step(score, model, p, target).next!;
   }
-  const differing = traces.filter((t) => t.firstDifference).map((t) => t.firstDifference!.beat);
+  const differing = traces
+    .filter((t) => t.firstDifference)
+    .map((t) => t.firstDifference!.beat);
   return {
     targets: plan.beats.map((b) => b.target),
     traces,
@@ -128,9 +176,20 @@ export function fixedComparison(score: Score, model: Model, policy: Policy) {
 }
 
 const distance = (a: number[], b: number[]) =>
-  a.reduce((n, c, i) => n + coord(c).reduce((m, v, k) => m + Math.abs(v - coord(b[i])[k]), 0), 0);
+  a.reduce(
+    (n, c, i) =>
+      n + coord(c).reduce((m, v, k) => m + Math.abs(v - coord(b[i])[k]), 0),
+    0,
+  );
 const permutations = (a: number[]): number[][] =>
-  a.length < 2 ? [a] : a.flatMap((v, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [v, ...r]));
+  a.length < 2
+    ? [a]
+    : a.flatMap((v, i) =>
+        permutations([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [
+          v,
+          ...r,
+        ]),
+      );
 
 /** The director who only chases the next cue, and every way a single stall can undo them. */
 export function chaser(score: Score, model: Model, policy: Policy) {
@@ -138,7 +197,12 @@ export function chaser(score: Score, model: Model, policy: Policy) {
   const choose = (p: Position) => {
     const cue = score.cues.find((c) => c.tick > p.tick);
     if (!goals.has(cue?.tick ?? 0))
-      goals.set(cue?.tick ?? 0, cue ? placements(score, cue.masks).sets.flatMap(permutations) : [score.home]);
+      goals.set(
+        cue?.tick ?? 0,
+        cue
+          ? placements(score, cue.masks).sets.flatMap(permutations)
+          : [score.home],
+      );
     const goal = goals.get(cue?.tick ?? 0)!;
     let best: { target: number[]; d: number } | null = null;
     for (const t of instructions(score, p.cells)) {
@@ -148,20 +212,57 @@ export function chaser(score: Score, model: Model, policy: Policy) {
     }
     return best?.target ?? null;
   };
-  type Trace = { stall: string | null; completed: boolean; failedAt?: number; reason?: string; energy?: number; loss?: number; targets: number[][]; firstUnsafe: number | null };
+  type Trace = {
+    stall: string | null;
+    completed: boolean;
+    failedAt?: number;
+    reason?: string;
+    energy?: number;
+    loss?: number;
+    targets: number[][];
+    firstUnsafe: number | null;
+  };
   const traces: Trace[] = [];
-  const walk = (p: Position, stall: string | null, targets: number[][], unsafe: number | null) => {
+  const walk = (
+    p: Position,
+    stall: string | null,
+    targets: number[][],
+    unsafe: number | null,
+  ) => {
     if (p.tick === score.haze.length)
-      return void traces.push({ stall, completed: true, energy: p.energy, loss: p.loss, targets, firstUnsafe: unsafe });
+      return void traces.push({
+        stall,
+        completed: true,
+        energy: p.energy,
+        loss: p.loss,
+        targets,
+        firstUnsafe: unsafe,
+      });
     const target = choose(p);
     if (!target)
-      return void traces.push({ stall, completed: false, failedAt: p.tick + 1, reason: "No legal instruction remains", targets, firstUnsafe: unsafe });
-    const risky = unsafe ?? (judge(score, model, policy, p, target).admissible ? null : p.tick + 1);
+      return void traces.push({
+        stall,
+        completed: false,
+        failedAt: p.tick + 1,
+        reason: "No legal instruction remains",
+        targets,
+        firstUnsafe: unsafe,
+      });
+    const risky =
+      unsafe ??
+      (judge(score, model, policy, p, target).admissible ? null : p.tick + 1);
     for (const o of outcomesOf(p, target)) {
       const f = step(score, model, p, target, o),
         name = o < 0 ? stall : `${label(o)} at beat ${p.tick + 1}`;
       if (!f.legal)
-        traces.push({ stall: name, completed: false, failedAt: p.tick + 1, reason: f.reasons.join("; "), targets: [...targets, target], firstUnsafe: risky });
+        traces.push({
+          stall: name,
+          completed: false,
+          failedAt: p.tick + 1,
+          reason: f.reasons.join("; "),
+          targets: [...targets, target],
+          firstUnsafe: risky,
+        });
       else walk(f.next!, name, [...targets, target], risky);
     }
   };
@@ -198,29 +299,50 @@ export function certificate(score: Score, model: Model, policy: Policy) {
       value = valueAt(policy, s),
       pick = value && choiceAt(policy, s);
     if (s.tick === score.haze.length) {
-      nodes[keyOf(s)] = { value: value && [value.energy, value.loss], closing: true };
+      nodes[keyOf(s)] = {
+        value: value && [value.energy, value.loss],
+        closing: true,
+      };
       continue;
     }
     const refutations: unknown[] = [];
     let outcomes: Record<string, string> | undefined;
     for (const t of instructions(score, s.cells)) {
-      const frames = outcomesOf(s, t).map((o) => ({ o, f: step(score, model, plain(s), t, o) }));
+      const frames = outcomesOf(s, t).map((o) => ({
+        o,
+        f: step(score, model, plain(s), t, o),
+      }));
       if (pick && t.join() === pick.join()) {
-        outcomes = Object.fromEntries(frames.map(({ o, f }) => [o, want(f.next!)]));
+        outcomes = Object.fromEntries(
+          frames.map(({ o, f }) => [o, want(f.next!)]),
+        );
         continue;
       }
       const broken = frames.find(({ f }) => !f.legal);
       if (broken) {
-        if (!value) refutations.push({ target: t, stall: broken.o, violation: broken.f.reasons[0] });
+        if (!value)
+          refutations.push({
+            target: t,
+            stall: broken.o,
+            violation: broken.f.reasons[0],
+          });
         continue;
       }
       // One outcome that is already bad enough is sufficient evidence against t.
-      const strict = pick !== null && t.findIndex((c, i) => c !== pick[i]) >= 0 && lower(t, pick);
+      const strict =
+        pick !== null &&
+        t.findIndex((c, i) => c !== pick[i]) >= 0 &&
+        lower(t, pick);
       const enough = frames.filter(({ f }) => {
         const d = compareValue(add(f.cost!, valueAt(policy, f.next!)), value);
-        return value ? (strict ? d > 0 : d >= 0) : valueAt(policy, f.next!) === null;
+        return value
+          ? strict
+            ? d > 0
+            : d >= 0
+          : valueAt(policy, f.next!) === null;
       });
-      const witness = enough.find(({ f }) => seen.has(keyOf(f.next!))) ?? enough[0];
+      const witness =
+        enough.find(({ f }) => seen.has(keyOf(f.next!))) ?? enough[0];
       const next = want(witness.f.next!);
       if (!value) refutations.push({ target: t, stall: witness.o, next });
     }

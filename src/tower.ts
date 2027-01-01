@@ -48,7 +48,11 @@ export function adjacent(a: number, b: number) {
 }
 
 /** The salt wall shows this beat's marks plus those retained from the previous beat. */
-export function wall(previous: number[] | null, cells: number[], seal: number[]) {
+export function wall(
+  previous: number[] | null,
+  cells: number[],
+  seal: number[],
+) {
   const now = project(cells)[3],
     before = previous ? project(previous)[3] : [];
   const visible = unique([...before, ...now]);
@@ -83,7 +87,11 @@ export function cueDifference(score: Score, tick: number, cells: number[]) {
 }
 
 /** Is this target a possible instruction (geometry and motion under full execution)? */
-export function instructionFault(score: Score, cells: number[], target: unknown) {
+export function instructionFault(
+  score: Score,
+  cells: number[],
+  target: unknown,
+) {
   if (!Array.isArray(target) || target.length !== cells.length)
     return `Target needs exactly ${cells.length} cells in label order`;
   const t = target as number[];
@@ -107,10 +115,10 @@ export function instructionFault(score: Score, cells: number[], target: unknown)
 
 export const movingCubes = (cells: number[], target: number[]) =>
   target.flatMap((c, i) => (c !== cells[i] ? [i] : []));
-export const outcomesOf = (p: { cells: number[]; fault: boolean }, t: number[]) => [
-  -1,
-  ...(p.fault ? [] : movingCubes(p.cells, t)),
-];
+export const outcomesOf = (
+  p: { cells: number[]; fault: boolean },
+  t: number[],
+) => [-1, ...(p.fault ? [] : movingCubes(p.cells, t))];
 export const instructedEnergy = (cells: number[], target: number[]) =>
   movingCubes(cells, target).reduce(
     (n, i) => n + (Math.abs(target[i] - cells[i]) === 9 ? 2 : 1),
@@ -168,7 +176,9 @@ export function step(
   const cells = target.map((c, i) => (i === stall ? p.cells[i] : c));
   if (new Set(cells).size !== cells.length) {
     const hit = cells.findIndex((c, i) => i !== stall && c === cells[stall]);
-    return refuse(`${label(hit)} collides with stalled ${label(stall)} in cell ${cells[stall]}`);
+    return refuse(
+      `${label(hit)} collides with stalled ${label(stall)} in cell ${cells[stall]}`,
+    );
   }
   const tick = p.tick + 1,
     moved = movingCubes(p.cells, cells).length,
@@ -249,29 +259,50 @@ export function placements(score: Score, masks: number[][]) {
       if (JSON.stringify(project(set).slice(0, 3)) === want) sets.push(set);
       return;
     }
-    for (let i = from; i < allowed.length; i++) visit(i + 1, [...set, allowed[i]]);
+    for (let i = from; i < allowed.length; i++)
+      visit(i + 1, [...set, allowed[i]]);
   };
   visit(0, []);
-  const factorial = Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1);
-  return { sets, occupiedSets: sets.length, labelledAssignments: sets.length * factorial };
+  const factorial = Array.from({ length: n }, (_, i) => i + 1).reduce(
+    (a, b) => a * b,
+    1,
+  );
+  return {
+    sets,
+    occupiedSets: sets.length,
+    labelledAssignments: sets.length * factorial,
+  };
 }
 
 /** Reports every problem. Unattainable but well-formed images are not an error. */
-export function validateScore(input: unknown): { score?: Score; errors: string[] } {
+export function validateScore(input: unknown): {
+  score?: Score;
+  errors: string[];
+} {
   const errors: string[] = [];
   if (!input || typeof input !== "object" || Array.isArray(input))
     return { errors: ["Score must be an object"] };
   const s = input as Record<string, unknown>;
   const fields = ["title", "home", "blocked", "seal", "haze", "cues"];
-  for (const k of Object.keys(s)) if (!fields.includes(k)) errors.push(`Unknown field ${k}`);
+  for (const k of Object.keys(s))
+    if (!fields.includes(k)) errors.push(`Unknown field ${k}`);
   for (const k of fields) if (!(k in s)) errors.push(`Missing field ${k}`);
-  const ints = (name: string, v: unknown, lo: number, hi: number, min: number, max: number, distinct = true) => {
+  const ints = (
+    name: string,
+    v: unknown,
+    lo: number,
+    hi: number,
+    min: number,
+    max: number,
+    distinct = true,
+  ) => {
     if (!Array.isArray(v)) return void errors.push(`${name} must be an array`);
     if (v.length < min || v.length > max)
       errors.push(`${name} must have ${min} to ${max} entries`);
     if (!v.every((n) => Number.isInteger(n) && n >= lo && n <= hi))
       errors.push(`${name} entries must be integers from ${lo} to ${hi}`);
-    if (distinct && new Set(v).size !== v.length) errors.push(`${name} has duplicates`);
+    if (distinct && new Set(v).size !== v.length)
+      errors.push(`${name} has duplicates`);
   };
   if (typeof s.title !== "string" || !s.title.trim() || s.title.length > 120)
     errors.push("title must be 1 to 120 characters");
@@ -280,7 +311,8 @@ export function validateScore(input: unknown): { score?: Score; errors: string[]
   ints("seal", s.seal, 0, 9, 1, 10);
   ints("haze", s.haze, 0, 25, 4, 8, false);
   if (Array.isArray(s.home) && Array.isArray(s.blocked))
-    for (const c of s.home) if (s.blocked.includes(c)) errors.push(`home cell ${c} is blocked`);
+    for (const c of s.home)
+      if (s.blocked.includes(c)) errors.push(`home cell ${c} is blocked`);
   if (!Array.isArray(s.cues)) errors.push("cues must be an array");
   else {
     let last = 0;
@@ -291,16 +323,25 @@ export function validateScore(input: unknown): { score?: Score; errors: string[]
         return void errors.push(`${at} must be an object`);
       const cue = c as Record<string, unknown>;
       for (const k of Object.keys(cue))
-        if (k !== "tick" && k !== "masks") errors.push(`${at} has unknown field ${k}`);
-      if (!Number.isInteger(cue.tick) || (cue.tick as number) < 1 || (cue.tick as number) > H)
+        if (k !== "tick" && k !== "masks")
+          errors.push(`${at} has unknown field ${k}`);
+      if (
+        !Number.isInteger(cue.tick) ||
+        (cue.tick as number) < 1 ||
+        (cue.tick as number) > H
+      )
         errors.push(`${at}.tick must be an integer from 1 to ${H}`);
       else {
-        if ((cue.tick as number) <= last) errors.push(`${at}.tick must be later than the cue before it`);
+        if ((cue.tick as number) <= last)
+          errors.push(`${at}.tick must be later than the cue before it`);
         last = cue.tick as number;
       }
       if (!Array.isArray(cue.masks) || cue.masks.length !== 3)
         errors.push(`${at}.masks must hold East, West and Roof`);
-      else cue.masks.forEach((m, k) => ints(`${at} ${SCREENS[k]}`, m, 0, PIXELS[k] - 1, 0, PIXELS[k]));
+      else
+        cue.masks.forEach((m, k) =>
+          ints(`${at} ${SCREENS[k]}`, m, 0, PIXELS[k] - 1, 0, PIXELS[k]),
+        );
     });
   }
   if (errors.length) return { errors };

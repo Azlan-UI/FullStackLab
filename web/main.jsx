@@ -1,8 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider, useDispatch, useSelector } from "react-redux";
-import { BrowserRouter, NavLink, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { clear, command, dismiss, leave, loadShow, restore, signIn, signOut, store } from "./store";
+import {
+  BrowserRouter,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  clear,
+  command,
+  dismiss,
+  leave,
+  loadShow,
+  restore,
+  signIn,
+  signOut,
+  store,
+} from "./store";
 import { Busy, Problem } from "./parts";
 import { Stage } from "./views/Stage";
 import { Editor } from "./views/Editor";
@@ -12,7 +31,11 @@ import { Studio } from "./views/Studio";
 import { Lab } from "./views/Lab";
 import "./style.css";
 
-const DESKS = { director: "Choreography", operator: "Playback", critic: "Publication" };
+const DESKS = {
+  director: "Choreography",
+  operator: "Playback",
+  critic: "Publication",
+};
 
 function Login() {
   const dispatch = useDispatch(),
@@ -23,7 +46,11 @@ function Login() {
     <main className="login">
       <h1>Parallax</h1>
       <p>Three stories, one sculpture. Sign in to your desk.</p>
-      {session.status === "expired" && <Problem>Your session has expired. Sign in again to return to this page.</Problem>}
+      {session.status === "expired" && (
+        <Problem>
+          Your session has expired. Sign in again to return to this page.
+        </Problem>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -42,7 +69,14 @@ function Login() {
         </label>
         <label>
           Access phrase
-          <input type="password" autoComplete="current-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input
+            type="password"
+            autoComplete="current-password"
+            required
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </label>
         <button className="primary" disabled={session.status === "signing"}>
           {session.status === "signing" ? "Signing in…" : "Sign in"}
@@ -67,7 +101,12 @@ function Feedback() {
         <>
           <span>{f.message}</span>
           {f.status === "offline" && f.last && (
-            <button type="button" onClick={() => dispatch(command({ ...f.last, retry: f.last.key }))}>
+            <button
+              type="button"
+              onClick={() =>
+                dispatch(command({ ...f.last, retry: f.last.key }))
+              }
+            >
               Retry
             </button>
           )}
@@ -104,7 +143,13 @@ function Header() {
       >
         <label>
           Show
-          <input required pattern="[a-z0-9\-]{1,40}" title="1 to 40 lowercase letters, digits or hyphens" value={id} onChange={(e) => setId(e.target.value)} />
+          <input
+            required
+            pattern="[a-z0-9\-]{1,40}"
+            title="1 to 40 lowercase letters, digits or hyphens"
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+          />
         </label>
         <button>Go</button>
       </form>
@@ -139,7 +184,10 @@ function ShowFrame({ view: View }) {
     const load = () => dispatch(loadShow({ id, at }));
     load();
     // Live views poll every 3 seconds. Pinned views only refresh the list of versions.
-    const t = setInterval(() => document.visibilityState === "visible" && load(), at === null ? 3000 : 9000);
+    const t = setInterval(
+      () => document.visibilityState === "visible" && load(),
+      at === null ? 3000 : 9000,
+    );
     window.addEventListener("online", load);
     return () => {
       clearInterval(t);
@@ -155,14 +203,33 @@ function ShowFrame({ view: View }) {
       return n;
     });
   };
-  const ready = data?.id === id && data.historical === (at !== null) && (at === null || data.version === at);
+  const ready =
+    data?.id === id &&
+    data.historical === (at !== null) &&
+    (at === null || data.version === at);
   return (
     <>
-      {offline && <Problem>Offline. Showing the last state received{updated ? ` at ${new Date(updated).toLocaleTimeString()}` : ""}. Reconnecting automatically.</Problem>}
-      {error && !offline && (
-        <Problem retry={() => (at === null ? dispatch(loadShow({ id, at })) : pin(null))}>{error}</Problem>
+      {offline && (
+        <Problem>
+          Offline. Showing the last state received
+          {updated ? ` at ${new Date(updated).toLocaleTimeString()}` : ""}.
+          Reconnecting automatically.
+        </Problem>
       )}
-      {ready ? <View id={id} at={at} pin={pin} /> : !error && <Busy>Opening the stage</Busy>}
+      {error && !offline && (
+        <Problem
+          retry={() =>
+            at === null ? dispatch(loadShow({ id, at })) : pin(null)
+          }
+        >
+          {error}
+        </Problem>
+      )}
+      {ready ? (
+        <View id={id} at={at} pin={pin} />
+      ) : (
+        !error && <Busy>Opening the stage</Busy>
+      )}
     </>
   );
 }
@@ -180,11 +247,20 @@ function Shell() {
         <Routes>
           <Route path="/show/:id/stage" element={<ShowFrame view={Stage} />} />
           <Route path="/show/:id/score" element={<ShowFrame view={Editor} />} />
-          <Route path="/show/:id/policy" element={<ShowFrame view={PolicyView} />} />
-          <Route path="/show/:id/journal" element={<ShowFrame view={Journal} />} />
+          <Route
+            path="/show/:id/policy"
+            element={<ShowFrame view={PolicyView} />}
+          />
+          <Route
+            path="/show/:id/journal"
+            element={<ShowFrame view={Journal} />}
+          />
           <Route path="/studio" element={<Studio />} />
           <Route path="/lab" element={<Lab />} />
-          <Route path="*" element={<Navigate to="/show/night/stage" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to="/show/night/stage" replace />}
+          />
         </Routes>
       </main>
       <Feedback />

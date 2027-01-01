@@ -18,7 +18,12 @@ export class Compute {
       w.once("exit", (code) => code && fail(new Error("Calculation stopped")));
     });
   }
-  private once<T>(store: Map<string, Promise<T>>, key: string, limit: number, job: () => Promise<T>) {
+  private once<T>(
+    store: Map<string, Promise<T>>,
+    key: string,
+    limit: number,
+    job: () => Promise<T>,
+  ) {
     let p = store.get(key);
     if (!p) {
       p = job();
@@ -32,11 +37,17 @@ export class Compute {
     return p;
   }
   policy(scoreId: string, score: Score, modelId: string, model: Model) {
-    return this.once(this.policies, scoreId + modelId, 8, () => this.run<Solved>({ kind: "solve", score, model }));
+    return this.once(this.policies, scoreId + modelId, 8, () =>
+      this.run<Solved>({ kind: "solve", score, model }),
+    );
   }
   concession(scoreId: string, score: Score) {
     return this.once(this.proposals, scoreId, 50, () =>
-      this.run<ReturnType<typeof concession>>({ kind: "concession", score, budget: 45000 }),
+      this.run<ReturnType<typeof concession>>({
+        kind: "concession",
+        score,
+        budget: 45000,
+      }),
     );
   }
 }
