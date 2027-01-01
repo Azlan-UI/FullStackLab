@@ -1,0 +1,16 @@
+ Network paralax-exam_default Creating 
+ Volume paralax-exam_pg Creating 
+ Volume paralax-exam_pg Created 
+ Network paralax-exam_default Created 
+Applied 2 migration(s) [ 'Baseline1767200000000', 'Evidence1767210000000' ]
+{"ok":true,"node":"east","release":"r1"}Rehearsal passed on release r1 version 19 total { energy: 12, loss: 1936 }
+2027-01-01T04:34:12Z released sha256:13c7d8266a9083467b111675584be9b9cd23fc6300f81dd2bab5fcd4b1160b8f
+exit 0
+Applied 0 migration(s) []
+timeout waiting for dependencies
+2027-01-01T04:35:10Z failed sha256:8b9bbb0b79a2b7f8a29742c2b982a9779872525644ee223106de6fbefe6b3c60
+Applied 0 migration(s) []
+{"ok":true,"node":"east","release":"r1"}Rehearsal passed on release r1 version 19 total { energy: 12, loss: 1936 }
+2027-01-01T04:35:30Z rolled back to sha256:13c7d8266a9083467b111675584be9b9cd23fc6300f81dd2bab5fcd4b1160b8f
+exit 1
+{"ok":true,"node":"east","release":"r1"}

@@ -1,0 +1,32 @@
+# 1. Cache: cold, warm, and after an accepted decision
+open                                         status 200 | version 1 | cache - | node west 
+cold read                                    status 200 | version 1 | cache miss | node east 
+warm read                                    status 200 | version 1 | cache hit | node west 
+queue                                        status 200 | version 2 | cache - | node east 
+read after the decision                      status 200 | version 2 | cache miss | node west 
+warm again                                   status 200 | version 2 | cache hit | node east 
+
+# 2. Redis outage
+read without Redis                           status 200 | version 2 | cache bypass | node west 
+health without Redis                         status 200 | version - | cache - | node east 
+read after Redis returned                    status 200 | version 2 | cache miss | node west 
+
+# 3. Interrupted performance: both replicas restart while an instruction is pending
+state after the restart                      status 200 | version 2 | cache hit | node east 
+phase Pending pending 3,5,16
+repeated queue, same key                     status 200 | version 2 | cache - | node east 
+replayed: true events: 2
+director tries to record                     status 403 | version - | cache - | node east | FORBIDDEN: Only the operator may record
+operator resumes                             status 200 | version 3 | cache - | node east 
+
+# 4. PostgreSQL outage is not the same as an unopened show
+existing show, database down                 status 503 | version - | cache - | node east | DATABASE_UNAVAILABLE: The performance record is unavailable. This does not mean the show is unopened
+health, database down                        status 503 | version - | cache - | node east | DATABASE_UNAVAILABLE: The performance record is unavailable. This does not mean the show is unopened
+existing show, database back                 status 200 | version 3 | cache miss | node east 
+show that was never opened                   status 200 | version 0 | cache miss | node west 
+
+# 5. Backup restored into a separate PostgreSQL instance, then replayed
+backup bytes 45312 | restored shows 44 | decisions 380
+premiere           restored version 19 Published | replay agrees true | equals the live journal true
+encore             restored version 19 Published | replay agrees true | equals the live journal true
+drill-myci0uka     restored version 3 Live | replay agrees true | equals the live journal true

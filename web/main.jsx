@@ -12,6 +12,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import {
+  http,
   clear,
   command,
   dismiss,
@@ -127,7 +128,10 @@ function Header() {
     navigate = useNavigate();
   const current = useSelector((s) => s.show.data?.id) ?? "night";
   const [id, setId] = useState(current);
+  const [shows, setShows] = useState([]);
   useEffect(() => setId(current), [current]);
+  // A failed list only removes suggestions. Typing a name still works.
+  const suggest = () => http("/api/shows").then(setShows, () => setShows([]));
   return (
     <header className="top">
       <a className="skip" href="#content">
@@ -148,9 +152,16 @@ function Header() {
             pattern="[a-z0-9\-]{1,40}"
             title="1 to 40 lowercase letters, digits or hyphens"
             value={id}
+            list="shows"
+            onFocus={suggest}
             onChange={(e) => setId(e.target.value)}
           />
         </label>
+        <datalist id="shows">
+          {shows.map((x) => (
+            <option key={x.id} value={x.id} />
+          ))}
+        </datalist>
         <button>Go</button>
       </form>
       <nav aria-label="Views">

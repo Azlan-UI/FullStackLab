@@ -1,0 +1,51 @@
+# 1. Upgrade of a database made by the starter
+before: {
+  shows: '1',
+  decisions: '19',
+  content: '3f0058e067245ee2cb971e11452027c3'
+} show columns: id, state
+Applied 2 migration(s) [ 'Baseline1767200000000', 'Evidence1767210000000' ]
+again: Applied 0 migration(s) []
+after: { shows: '1', decisions: '19', scores: '2' } show columns: id, model_id, parent_show, score_id, state
+existing show: legacy-premiere {"phase":"Published","version":19,"pending":[],"tick":8,"cells":[0,2,16],"energy":12,"loss":1953,"fault":false,"previous":[0,2,16]}
+
+# 2. Two independent connections compete for one show
+A holds the row for legacy-premiere pid 17325
+B stopped waiting after 1002 ms: 55P03 canceling statement due to lock timeout
+B waited 303 ms and continued when A committed
+
+# 3. Journal query on a synthetic dataset
+rows: 380019
+Sort  (cost=77.96..78.01 rows=19 width=150) (actual time=0.058..0.059 rows=19 loops=1)
+  Sort Key: version
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=22
+  ->  Bitmap Heap Scan on decision  (cost=4.57..77.56 rows=19 width=150) (actual time=0.023..0.049 rows=19 loops=1)
+        Recheck Cond: ((show)::text = 'synthetic-777'::text)
+        Heap Blocks: exact=19
+        Buffers: shared hit=22
+        ->  Bitmap Index Scan on decision_show_key_key  (cost=0.00..4.57 rows=19 width=0) (actual time=0.017..0.017 rows=19 loops=1)
+              Index Cond: ((show)::text = 'synthetic-777'::text)
+              Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=44
+Planning Time: 0.181 ms
+Execution Time: 0.078 ms
+
+Without the index:
+Gather Merge  (cost=8827.41..8829.28 rows=16 width=150) (actual time=12.540..16.583 rows=19 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=5920
+  ->  Sort  (cost=7827.39..7827.41 rows=8 width=150) (actual time=10.413..10.415 rows=6 loops=3)
+        Sort Key: version
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=5920
+        Worker 0:  Sort Method: quicksort  Memory: 25kB
+        Worker 1:  Sort Method: quicksort  Memory: 25kB
+        ->  Parallel Seq Scan on decision  (cost=0.00..7827.27 rows=8 width=150) (actual time=1.026..10.367 rows=6 loops=3)
+              Filter: ((show)::text = 'synthetic-777'::text)
+              Rows Removed by Filter: 126667
+              Buffers: shared hit=5848
+Planning Time: 0.059 ms
+Execution Time: 16.609 ms

@@ -83,7 +83,7 @@ const migrate = () =>
     `INSERT INTO show (${cols.includes("score_id") ? "id,state,score_id,model_id" : "id,state"}) SELECT 'synthetic-'||g, '{}'${cols.includes("score_id") ? ",(SELECT score_id FROM show LIMIT 1),(SELECT model_id FROM show LIMIT 1)" : ""} FROM generate_series(1,20000) g`,
   );
   await a.query(
-    `INSERT INTO decision (show,version,actor,key,command,snapshot,"at") SELECT 'synthetic-'||g, v, 'director', 'k'||v, '{}', '{}', '2026-01-01' FROM generate_series(1,20000) g, generate_series(1,19) v`,
+    `INSERT INTO decision (show,version,actor,key,command,snapshot,"at",score_id,model_id) SELECT 'synthetic-'||g, v, 'director', 'k'||v, '{}', '{}', '2026-01-01', (SELECT score_id FROM show LIMIT 1), (SELECT model_id FROM show LIMIT 1) FROM generate_series(1,20000) g, generate_series(1,19) v`,
   );
   await a.query("ANALYZE");
   out("rows:", (await a.query("SELECT count(*) FROM decision")).rows[0].count);

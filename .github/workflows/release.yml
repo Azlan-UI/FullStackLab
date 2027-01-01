@@ -1,47 +1,130 @@
-name: Studio
-on: [push, pull_request, workflow_dispatch]
+name: Parallax
+on:
+  push: {branches: [main, "claude/**"]}
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: parallax-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: {POSTGRES_USER: lab, POSTGRES_PASSWORD: lab, POSTGRES_DB: parallax}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U lab -d parallax" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql://lab:lab@127.0.0.1:5432/parallax
+      REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm}
       - run: npm ci
-      - run: npm run check
-      - run: npm run build && npm test
-      - run: node scripts/setup.cjs && docker build -t parallax:local . && docker compose up --no-build -d --wait
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
-      - run: BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load.cjs
+      - name: Format and types
+        run: npm run check
+      - name: Build
+        run: npm run build
+      - name: Dependency inspection
+        run: |
+          mkdir -p reports
+          npm audit --omit=dev --json > reports/dependencies.json || true
+          npm audit --omit=dev --audit-level=high
+      - name: Migrate twice
+        run: node dist/migrate.js && node dist/migrate.js
+        env: {DIRECTOR_PASSWORD: director-test, OPERATOR_PASSWORD: operator-test, CRITIC_PASSWORD: critic-test, JWT_SECRET: only-for-the-disposable-test-database}
+      - name: Model agrees offline and deployed
+        run: npm run evaluate
+      - name: Unit and integration tests
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/tests.xml tests/engine.test.cjs tests/api.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Browser journeys
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/browser.xml tests/browser.test.cjs
       - if: always()
-        run: docker compose down
-  publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with: {name: reports, path: reports}
+  # The image is built once. The same bytes are rehearsed, scanned, published and promoted.
+  image:
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions: {contents: read, packages: write}
     outputs:
-      image: ${{ steps.image.outputs.ref }}
+      ref: ${{ steps.publish.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: docker build --build-arg RELEASE=${{ github.sha }} -t parallax:local .
+      - run: node scripts/setup.cjs && docker compose -p parallax up -d --no-build --wait --wait-timeout 180
+      - name: Rehearse through the edge
+        run: node --env-file=.env scripts/rehearsal.cjs
+        env: {BASE_URL: "http://127.0.0.1:8080", EXPECT_RELEASE: "${{ github.sha }}"}
+      - name: Seeded load
+        run: |
+          mkdir -p reports
+          node --env-file=.env scripts/field.cjs data/premiere.json premiere
+          node --env-file=.env scripts/load.cjs healthy 2026
+        env: {BASE_URL: "http://127.0.0.1:8080", OUT: reports/load.json}
+      - if: failure()
+        run: docker compose -p parallax logs --tail 80
+      - if: always()
+        run: docker compose -p parallax down -v
+      - name: Container scan
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" ghcr.io/aquasecurity/trivy:latest image --scanners vuln --format json --output /reports/container.json parallax:local
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/aquasecurity/trivy:latest image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 parallax:local
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: image-reports, path: reports}
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker tag parallax:local "$repo:$GITHUB_SHA"
+          docker push "$repo:$GITHUB_SHA"
+          ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Published \`$ref\` from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+  # Disposable staging on a hosted runner: pulls the published digest and runs the release script.
+  staging:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    permissions: {contents: read, packages: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - id: image
-        run: |
-          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker build -t "$repo:$GITHUB_SHA" .
-          docker push "$repo:$GITHUB_SHA"
-          echo "ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
-  deploy:
+      - run: node scripts/setup.cjs && bash ops/release.sh && cat release/record
+        env: {IMAGE: "${{ needs.image.outputs.ref }}", RELEASE_DIR: release, EXPECT_RELEASE: "${{ github.sha }}"}
+  # The examination host. Needs a self-hosted runner, and reviewers on the "examination" environment.
+  examination:
     if: vars.ENABLE_RELEASE == 'yes'
-    needs: publish
+    needs: [image, staging]
     runs-on: [self-hosted, parallax]
-    environment: studio
+    environment: examination
     concurrency: parallax-release
     steps:
       - uses: actions/checkout@v4
@@ -49,5 +132,5 @@ jobs:
         with: {node-version: 22}
       - run: bash ops/release.sh
         env:
-          IMAGE: ${{ needs.publish.outputs.image }}
+          IMAGE: ${{ needs.image.outputs.ref }}
           RELEASE_DIR: ${{ vars.RELEASE_DIR }}
