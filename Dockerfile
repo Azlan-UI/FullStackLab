@@ -6,6 +6,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 FROM node:22-bookworm-slim
 ARG RELEASE=local
+LABEL org.opencontainers.image.source=https://github.com/Azlan-UI/FullStackLab org.opencontainers.image.revision=$RELEASE
 WORKDIR /opt/parallax
 COPY --from=build /opt/parallax/node_modules node_modules
 COPY --from=build /opt/parallax/dist dist

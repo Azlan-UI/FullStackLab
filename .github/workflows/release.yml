@@ -56,9 +56,8 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions: {contents: read, packages: write}
     outputs:
-      ref: ${{ steps.publish.outputs.ref }}
+      id: ${{ steps.save.outputs.id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,44 +84,57 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: image-reports, path: reports}
-      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - id: publish
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - id: save
         run: |
-          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker tag parallax:local "$repo:$GITHUB_SHA"
-          docker push "$repo:$GITHUB_SHA"
-          ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          echo "Published \`$ref\` from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-  # Disposable staging on a hosted runner: pulls the published digest and runs the release script.
+          docker save parallax:local | gzip -1 > image.tar.gz
+          echo "id=$(docker image inspect --format '{{.Id}}' parallax:local)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: {name: image, path: image.tar.gz, retention-days: 7, compression-level: 0}
+  # Disposable staging: loads the built image and runs the same release script as the host.
   staging:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: image
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
-    permissions: {contents: read, packages: read}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: image}
+      - run: gunzip -c image.tar.gz | docker load && docker image inspect --format '{{.Id}}' parallax:local
+      - run: node scripts/setup.cjs && bash ops/release.sh && cat release/record >> "$GITHUB_STEP_SUMMARY"
+        env: {IMAGE: "parallax:local", RELEASE_DIR: release, EXPECT_RELEASE: "${{ github.sha }}"}
+  # Publishes the image that staging accepted. Nothing is built here.
+  publish:
+    needs: [image, staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read, packages: write}
+    outputs:
+      ref: ${{ steps.push.outputs.ref }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: image}
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: node scripts/setup.cjs && bash ops/release.sh && cat release/record
-        env: {IMAGE: "${{ needs.image.outputs.ref }}", RELEASE_DIR: release, EXPECT_RELEASE: "${{ github.sha }}"}
+      - id: push
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          gunzip -c image.tar.gz | docker load
+          docker tag parallax:local "$repo:$GITHUB_SHA"
+          docker push "$repo:$GITHUB_SHA"
+          ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Published \`$ref\` from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
   # The examination host. Needs a self-hosted runner, and reviewers on the "examination" environment.
   examination:
     if: vars.ENABLE_RELEASE == 'yes'
-    needs: [image, staging]
+    needs: publish
     runs-on: [self-hosted, parallax]
     environment: examination
     concurrency: parallax-release
@@ -132,5 +144,5 @@ jobs:
         with: {node-version: 22}
       - run: bash ops/release.sh
         env:
-          IMAGE: ${{ needs.image.outputs.ref }}
+          IMAGE: ${{ needs.publish.outputs.ref }}
           RELEASE_DIR: ${{ vars.RELEASE_DIR }}
