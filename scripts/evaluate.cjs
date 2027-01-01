@@ -1,31 +1,9 @@
-const rows = require("../data/studio.json");
-const { probability } = require("../dist/stage");
-const train = rows.filter((r) => r.batch <= 90),
-  test = rows.filter((r) => r.batch > 90);
-const mean = (a) => a.reduce((n, v) => n + v, 0) / a.length;
-const constant = mean(train.map((s) => s.visible));
-function summary(predict) {
-  const bins = Array.from({ length: 5 }, () => []);
-  const obs = test.map((row) => {
-    const p = predict(row);
-    bins[Math.min(4, Math.floor(p * 5))].push({ p, y: row.visible });
-    return (p - row.visible) ** 2;
-  });
-  return {
-    n: obs.length,
-    brier: mean(obs),
-    bands: bins.map((b, i) => ({
-      lower: i / 5,
-      n: b.length,
-      predicted: mean(b.map((s) => s.p)),
-      observed: mean(b.map((s) => s.y)),
-    })),
-  };
-}
-console.log(
-  JSON.stringify(
-    { constant: summary(() => constant), logit: summary(probability) },
-    null,
-    2,
-  ),
-);
+// Prints the saved evaluation, then checks that the compiled service model gives the
+// same probabilities as the offline file on the recorded inputs.
+const report = require("../data/evaluation.json");
+const { probability } = require("../dist/light");
+const model = require("../data/model.json");
+const gap = Math.max(...report.recorded.map((r) => Math.abs(probability(model, r) - r.p)));
+console.log(JSON.stringify({ selected: report.selected, methods: report.methods, worstSession: { ...report.worstSession, rows: undefined } }, null, 2));
+console.log("Largest offline/service difference on", report.recorded.length, "recorded inputs:", gap);
+if (gap > 1e-12) process.exitCode = 1;

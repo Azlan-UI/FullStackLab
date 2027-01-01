@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npx tsc && node dist/migrate.js && npx vite build web --outDir ../public --emptyOutDir",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": { "includeFiles": "{dist,data}/**", "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/(api|login|health)(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

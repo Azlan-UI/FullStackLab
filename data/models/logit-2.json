@@ -1,0 +1,23 @@
+{
+  "version": "logit-2",
+  "kind": "logit",
+  "w": [
+    -2.6556625035,
+    3.9540027003,
+    3.1580257831,
+    -2.4509458503
+  ],
+  "features": [
+    "1",
+    "contrast/100",
+    "focus/100",
+    "haze/25"
+  ],
+  "trainingSessions": "1-90",
+  "trainingRows": 1800,
+  "calibration": {
+    "dataset": "data/studio.json",
+    "sha256": "cc8373043c694af7",
+    "sessions": "91-140"
+  }
+}
