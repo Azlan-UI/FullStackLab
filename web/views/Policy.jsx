@@ -195,7 +195,8 @@ export function PolicyView({ id, at }) {
           <>
             <p>
               {analysis.possible} instructions are possible.{" "}
-              {analysis.admissible} keep the guarantee.
+              {analysis.admissible}{" "}
+              {analysis.admissible === 1 ? "keeps" : "keep"} the guarantee.
             </p>
             <div
               className="scroll tall"

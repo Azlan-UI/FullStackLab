@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider, useDispatch, useSelector } from "react-redux";
 import {
@@ -126,7 +126,11 @@ function Header() {
   const { role } = useSelector((s) => s.session),
     dispatch = useDispatch(),
     navigate = useNavigate();
-  const current = useSelector((s) => s.show.data?.id) ?? "night";
+  const open = useSelector((s) => s.show.data?.id);
+  // The caretaker and lighting pages have no show, so the links keep the last one.
+  const last = useRef("night");
+  useEffect(() => void (open && (last.current = open)), [open]);
+  const current = open ?? last.current;
   const [id, setId] = useState(current);
   const [shows, setShows] = useState([]);
   useEffect(() => setId(current), [current]);

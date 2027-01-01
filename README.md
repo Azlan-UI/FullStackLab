@@ -1,83 +1,109 @@
-# PARALLAX | CS-301L
+# Parallax: The Fourth Shadow
 
-The examination paper defines the rules of the Shadow Studio. All performances, stage measurements and training examples are fictional. Preserve a baseline in your private repository.
+A rehearsal console for a shadow sculpture. Two to four magnetic cubes move through an 18 cell tower. Three audiences must see exact silhouettes at each cue, while a light sensitive salt wall keeps one beat of memory and must never show the seal. One cube may stall once. The console finds a plan that survives every permitted stall, records what really happened, and proves it afterwards.
 
-## First launch
+- **Live site:** https://full-stack-lab-seven.vercel.app
+- **Repository:** https://github.com/Azlan-UI/FullStackLab
 
-Use Node.js 22.12 or later in the 22 series, or Node.js 24, with npm. In the directory containing package.json run
+| Desk | Sign in | Access phrase on the live demo | May do |
+| --- | --- | --- | --- |
+| Choreography | `director` | `director-local` | save scores, create and open shows, queue, submit, accept concessions |
+| Playback | `operator` | `operator-local` | record what the cubes really did |
+| Publication | `critic` | `critic-local` | verify and publish |
 
-    npm ci
-    npm run build
-    npm test
-    npm start
+These phrases are for the public demo only. Compose generates private ones.
 
-Open http://127.0.0.1:3000/ in three independent browser profiles. Use the same show identifier on each desk. Choose 1 to 40 lowercase letters, digits or hyphens.
+## Features
 
-| Account | Local password | Desk |
-|---|---|---|
-| director | director-local | Choreography |
-| operator | operator-local | Playback |
-| critic | critic-local | Publication |
+- **Stage:** both tower levels, four projections, beat timeline, step, replay, planned against realised pose, salt wall evidence, and a private preview of any target and outcome.
+- **Score editor:** validation that names every bad field, placements for each cue, feasibility, proof of impossibility, and the smallest concession beside the submitted script.
+- **Policy:** every outcome of the preferred move expanded to the curtain call, every possible instruction with the reason it is refused, a fixed sequence, a director who chases the next cue, and a second lighting model.
+- **Journal:** every decision, a recalculated critic's report, export and print.
+- **Caretaker studio** and **lighting laboratory** as separate pages.
 
-Use the single-process profile only on a private development machine. It stores the local studio in parallax.sqlite. The Postman collection in ops uses collection variables. Set password before signing in. Run Sign in after changing roles. Use a new show identifier for each rehearsal.
+Addresses can be shared. `/show/premiere/stage?at=5` opens version 5 and stays there.
 
-## Premiere records
+## Stack
 
-In another terminal in the same directory, run
+React 19, Redux Toolkit and React Router, built by Vite. NestJS 11 with TypeORM on PostgreSQL 17, Redis 7 for versioned reads, worker threads for the calculation. Docker Compose with NGINX, Prometheus and Grafana. The live demo runs the same build on Vercel with Neon PostgreSQL and no Redis, where every read reports `X-Cache: bypass`.
 
-    npm run smoke
-    node scripts/field.cjs data/premiere.json premiere
-    node scripts/replay.cjs exports/premiere.json 3
-    node scripts/replay.cjs exports/premiere.json
+## Run it with Docker (two replicas)
 
-The optional integer selects the version to reproduce. The field client uses all three accounts and writes the journal in exports. Change the last argument of the field command for a new premiere. Use npm run load for a local workload.
+```bash
+npm ci
+```
+```bash
+node scripts/setup.cjs
+```
+```bash
+docker build -t parallax:local . && docker compose -p parallax up -d --no-build --wait
+```
 
-For the Ferryman score stop the first server. Set SCORE to tide and DB_FILE to tide.sqlite before starting the service. In Bash use
+Console: http://127.0.0.1:8080. Prometheus: http://127.0.0.1:9090. Grafana: http://127.0.0.1:3100 (user `admin`). The generated phrases are in `.env`. `SCORE=tide` in `.env` makes The Ferryman the default score for a second environment.
 
-    SCORE=tide DB_FILE=tide.sqlite npm start
+```bash
+BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
+```
 
-In PowerShell use
+## Run it without Docker
 
-    $env:SCORE="tide"
-    $env:DB_FILE="tide.sqlite"
-    npm start
+Needs Node 22 and PostgreSQL. Put `DATABASE_URL`, `JWT_SECRET` (32 characters or more), `DIRECTOR_PASSWORD`, `OPERATOR_PASSWORD` and `CRITIC_PASSWORD` in `.env`. `REDIS_URL` is optional.
 
-In the second terminal set SCORE to tide as well, using export SCORE=tide in Bash or $env:SCORE="tide" in PowerShell. Run
+```bash
+npm ci && npm run build && node --env-file=.env dist/migrate.js && node --env-file=.env dist/main.js
+```
 
-    node scripts/field.cjs data/encore.json encore
-    node scripts/replay.cjs exports/encore.json
+## Commands
 
-Use separate databases per score. Return to The Twins by clearing both settings in fresh terminals.
+| Command | Purpose |
+| --- | --- |
+| `npm test` | 33 engine tests and 21 API tests on real PostgreSQL and Redis |
+| `npm run test:browser` | 4 browser journeys |
+| `npm run train`, `npm run evaluate` | repeat the lighting experiment, compare offline and deployed predictions |
+| `npm run field -- data/premiere.json <show>` | play a command file through the three desks |
+| `npm run replay -- <journal.json> [version]` | rebuild a show from an exported journal and name the first divergence |
+| `npm run verify -- <score> <model> <certificate>` | check a certificate with the separate verifier |
+| `node scripts/certify.cjs` | write and check the certificates in `evidence/certificates` |
+| `npm run load -- healthy 2026` or `interrupted 2026` | seeded load |
+| `node scripts/recovery-drill.cjs` | cache, outage, interruption and backup drill |
+| `node scripts/database-drill.cjs <scratch url>` | upgrade, locking and query plan drill |
 
-## Repository guide
+## API
 
-- data/orbit.json and data/tide.json define the two scores. The premiere and encore files are command inputs.
-- data/studio.json holds synthetic lighting observations. Run node scripts/generate.cjs to regenerate the records. Run npm run train on a working copy to write data/model.json. Restart the service after a model change. Run npm run evaluate for evaluation.
-- src contains the domain logic, service and persistence layer. web holds the React client. scripts provides local tools. Run npm run check and npm run build after editing.
+All routes except `/health` and `/login` need a session, as an `HttpOnly` cookie or a bearer token. Errors share one shape: `{statusCode, error, message, request}`. 400 is a malformed request, 401 no valid session, 403 the wrong desk, 409 a refusal by the rules, the version or the key, and 503 a busy or absent database.
 
-## Network deployment in the lab
+| Route | Purpose |
+| --- | --- |
+| `POST /login`, `POST /api/logout`, `GET /api/session` | session |
+| `GET /api/score?show=`, `GET /api/scores`, `POST /api/scores` | read and save scores |
+| `POST /api/scores/validate`, `/analyse`, `/concession`, `/certificate` | private analysis, stores nothing |
+| `POST /api/concessions/accept` | new score revision and a linked show |
+| `GET /api/shows`, `POST /api/shows` | list and create |
+| `GET /api/show/:id?at=` | live state, or any recorded version |
+| `GET /api/show/:id/plan`, `/analysis`, `/branch` | preferred policy, all instructions, one branch |
+| `POST /api/show/:id/check`, `POST /api/preview` | private preview |
+| `POST /api/show/:id` | the command: `open`, `queue`, `record`, `submit`, `publish` |
+| `GET /api/show/:id/events`, `/journal`, `/certificate`, `/report` | evidence |
+| `GET /api/models`, `POST /api/models`, `GET /api/evaluation`, `POST /api/visibility` | lighting |
 
-Use Docker with Compose v2. In a fresh working copy run these commands.
+A command carries its own `key` and the `version` the sender saw. Repeating a key returns the original answer. The same key with other content is refused.
 
-    node scripts/setup.cjs
-    docker build -t parallax:local .
-    docker compose up --no-build -d --wait
-    docker compose ps
+The Postman collection `ops/Parallax.postman_collection.json` runs top to bottom with 45 checks.
 
-Setup generates an untracked .env file once. Use its role passwords for the network profile. The NGINX address is http://127.0.0.1:8080/. The two services use PostgreSQL and Redis. Open Grafana at http://127.0.0.1:3100/ using admin and GRAFANA_PASSWORD. Open the Parallax dashboard. Prometheus runs at http://127.0.0.1:9090/. PostgreSQL runs ops/schema.sql when its named volume is first created. Stop the stack with docker compose down to retain the database.
+## Schema
 
-Set BASE_URL to http://127.0.0.1:8080 using export BASE_URL=http://127.0.0.1:8080 in bash or $env:BASE_URL="http://127.0.0.1:8080" in PowerShell. Run network clients as follows.
+| Table | Holds |
+| --- | --- |
+| `score`, `model` | immutable bodies named by the hash of their content, `score.parent_id` links a revision |
+| `show` | current state, `score_id`, `model_id`, `parent_show`. Frozen once published |
+| `decision` | one row per accepted command: actor, key, command, snapshot, original response, request. Unique on `(show, version)` and `(show, key)`. A trigger refuses UPDATE and DELETE |
+| `revoked_session` | signed out sessions, so every replica refuses them |
 
-    node --env-file=.env scripts/rehearsal.cjs
-    node --env-file=.env scripts/field.cjs
-    node --env-file=.env scripts/load.cjs
+## Documents
 
-## Release environment
+[Operations guide](docs/operations.md), [decisions](docs/decisions), [baseline defects](docs/baseline-fixes.md), [Matinee dispute](docs/matinee-dispute.md), [critic's report](docs/critics-report.md), [incident report](docs/incident-report.md), [release record](docs/release-record.md), [definition of done](docs/definition-of-done.md), [work and AI record](docs/work-record.md), [evidence](evidence).
 
-Retain .github when importing the repository. GitHub Actions uses GHCR on main. Use a private repository with package publishing permission. Configure the studio environment with approvals and an isolated trusted Linux runner labelled parallax with Docker Compose, curl and registry pull access. RELEASE_DIR points to a private directory outside the checkout with a separately generated .env. Set ENABLE_RELEASE to yes only on the intended repository. The script uses the parallax Compose project and the local ports above.
+## Known limits
 
-Use an isolated lab environment. Exclude private credentials, access tokens, development databases and dependency folders from submissions.
-
-Run node scripts/gallery.cjs after building to print a catalogue of stage poses for the selected score.
-
-Use node scripts/rehearse.cjs data/premiere.json to project a sequence of targets across playback outcomes. With SCORE set to tide, use data/encore.json. The command writes JSON to standard output.
+- Vercel runs one service, not two replicas. Redis, NGINX, Prometheus and Grafana run only under Compose.
+- `npm audit` reports three moderate findings in `glob` and `minimatch` under TypeORM 0.3. The fix is a breaking TypeORM 1 upgrade. They concern file patterns, which this service never takes from a user.

@@ -1,0 +1,9 @@
+twins            valid | guaranteed [ 14, 2016 ] | nodes 208
+ferryman         valid | guaranteed [ 14, 1538 ] | nodes 576
+matinee          valid | impossible  | nodes 1
+matinee-revised  valid | guaranteed [ 14, 2123 ] | nodes 361
+ferryman-pixel   valid | impossible  | nodes 31
+matinee edits    (1,1,0) (1,1,1) (1,2,0) (1,2,2) (1,2,3) (1,2,5) | original unchanged true
+ferryman removed  East pixel 4 at beat 2 | proposal (2,0,4)
+old Ferryman certificate on the changed score: rejected | Certificate belongs to a different score | score
+altered Twins certificate: rejected | Value 6,1077 should be 6,1078 | 3:12,14,16:1

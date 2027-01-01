@@ -1,0 +1,893 @@
+{
+  "format": "parallax-journal/1",
+  "show": "premiere",
+  "release": "r1",
+  "scoreId": "8896fd4389d39157",
+  "modelId": "4615fe0e271d2992",
+  "score": {
+    "title": "The Twins",
+    "home": [
+      0,
+      2,
+      16
+    ],
+    "blocked": [
+      4,
+      9
+    ],
+    "seal": [
+      0,
+      2,
+      6
+    ],
+    "haze": [
+      2,
+      12,
+      4,
+      10,
+      20,
+      6,
+      2,
+      3
+    ],
+    "cues": [
+      {
+        "tick": 2,
+        "masks": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "tick": 4,
+        "masks": [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            3,
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "tick": 6,
+        "masks": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "tick": 8,
+        "masks": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            2,
+            7
+          ]
+        ]
+      }
+    ]
+  },
+  "model": {
+    "version": "logit-2",
+    "kind": "logit",
+    "w": [
+      -2.6556625035,
+      3.9540027003,
+      3.1580257831,
+      -2.4509458503
+    ],
+    "features": [
+      "1",
+      "contrast/100",
+      "focus/100",
+      "haze/25"
+    ],
+    "trainingSessions": "1-90",
+    "trainingRows": 1800,
+    "calibration": {
+      "dataset": "data/studio.json",
+      "sha256": "cc8373043c694af7",
+      "sessions": "91-140"
+    }
+  },
+  "events": [
+    {
+      "seq": 20,
+      "show": "premiere",
+      "version": 1,
+      "actor": "director",
+      "key": "6f66f216-636a-4f14-b18e-14d32493997f",
+      "command": {
+        "action": "open",
+        "key": "6f66f216-636a-4f14-b18e-14d32493997f",
+        "version": 0
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 1,
+        "pending": [],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": null,
+        "tick": 0,
+        "energy": 0,
+        "loss": 0,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "c1ebaba6-315c-4215-99fd-c0ae0e815759",
+      "at": "2027-01-01T04:32:09.933Z"
+    },
+    {
+      "seq": 21,
+      "show": "premiere",
+      "version": 2,
+      "actor": "director",
+      "key": "2b09681a-db12-4d32-bd17-7654a467005c",
+      "command": {
+        "action": "queue",
+        "key": "2b09681a-db12-4d32-bd17-7654a467005c",
+        "version": 1,
+        "target": [
+          3,
+          5,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 2,
+        "pending": [
+          3,
+          5,
+          16
+        ],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": null,
+        "tick": 0,
+        "energy": 0,
+        "loss": 0,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "585705d0-b583-45cb-b48f-09ba473c3abb",
+      "at": "2027-01-01T04:32:09.945Z"
+    },
+    {
+      "seq": 22,
+      "show": "premiere",
+      "version": 3,
+      "actor": "operator",
+      "key": "69fab3ca-ec98-4155-bb8b-2ce07369e89b",
+      "command": {
+        "action": "record",
+        "key": "69fab3ca-ec98-4155-bb8b-2ce07369e89b",
+        "version": 2,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 3,
+        "pending": [],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          0,
+          2,
+          16
+        ],
+        "tick": 1,
+        "energy": 2,
+        "loss": 195,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "c6ea128e-269d-49fe-8605-2f8ae3654883",
+      "at": "2027-01-01T04:32:09.957Z"
+    },
+    {
+      "seq": 23,
+      "show": "premiere",
+      "version": 4,
+      "actor": "director",
+      "key": "1f26b682-ba87-4d6c-9d26-fbd261191601",
+      "command": {
+        "action": "queue",
+        "key": "1f26b682-ba87-4d6c-9d26-fbd261191601",
+        "version": 3,
+        "target": [
+          3,
+          5,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 4,
+        "pending": [
+          3,
+          5,
+          16
+        ],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          0,
+          2,
+          16
+        ],
+        "tick": 1,
+        "energy": 2,
+        "loss": 195,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "873d6d71-c674-4d41-ab64-86f723d86cbc",
+      "at": "2027-01-01T04:32:09.970Z"
+    },
+    {
+      "seq": 24,
+      "show": "premiere",
+      "version": 5,
+      "actor": "operator",
+      "key": "483a210b-50ab-497b-80f6-a16653f23cfe",
+      "command": {
+        "action": "record",
+        "key": "483a210b-50ab-497b-80f6-a16653f23cfe",
+        "version": 4,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 5,
+        "pending": [],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 2,
+        "energy": 2,
+        "loss": 350,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "d3244160-0e0e-4898-87f7-3d17168eac68",
+      "at": "2027-01-01T04:32:09.981Z"
+    },
+    {
+      "seq": 25,
+      "show": "premiere",
+      "version": 6,
+      "actor": "director",
+      "key": "43fc8df7-9f3e-481a-a489-ef3ac620d8ba",
+      "command": {
+        "action": "queue",
+        "key": "43fc8df7-9f3e-481a-a489-ef3ac620d8ba",
+        "version": 5,
+        "target": [
+          12,
+          14,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 6,
+        "pending": [
+          12,
+          14,
+          16
+        ],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 2,
+        "energy": 2,
+        "loss": 350,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "b2b45746-f138-4d49-9ca6-4e16088dbed8",
+      "at": "2027-01-01T04:32:09.992Z"
+    },
+    {
+      "seq": 26,
+      "show": "premiere",
+      "version": 7,
+      "actor": "operator",
+      "key": "24737504-2263-42e5-8f4c-3779bd1fed26",
+      "command": {
+        "action": "record",
+        "key": "24737504-2263-42e5-8f4c-3779bd1fed26",
+        "version": 6,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 7,
+        "pending": [],
+        "cells": [
+          12,
+          14,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 3,
+        "energy": 6,
+        "loss": 744,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "bb8929e9-460d-4546-ad4f-b8ab83a6a4ee",
+      "at": "2027-01-01T04:32:10.005Z"
+    },
+    {
+      "seq": 27,
+      "show": "premiere",
+      "version": 8,
+      "actor": "director",
+      "key": "630af77a-265e-4f58-ad0c-d3af4b2ae501",
+      "command": {
+        "action": "queue",
+        "key": "630af77a-265e-4f58-ad0c-d3af4b2ae501",
+        "version": 7,
+        "target": [
+          12,
+          14,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 8,
+        "pending": [
+          12,
+          14,
+          16
+        ],
+        "cells": [
+          12,
+          14,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 3,
+        "energy": 6,
+        "loss": 744,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "1345d461-9caf-456d-8957-159385193bd9",
+      "at": "2027-01-01T04:32:10.015Z"
+    },
+    {
+      "seq": 28,
+      "show": "premiere",
+      "version": 9,
+      "actor": "operator",
+      "key": "e4cfc64d-0203-4428-aa1b-4595533c27d5",
+      "command": {
+        "action": "record",
+        "key": "e4cfc64d-0203-4428-aa1b-4595533c27d5",
+        "version": 8,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 9,
+        "pending": [],
+        "cells": [
+          12,
+          14,
+          16
+        ],
+        "previous": [
+          12,
+          14,
+          16
+        ],
+        "tick": 4,
+        "energy": 6,
+        "loss": 993,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "9d408cdc-fcc8-43fb-8366-d95dfdc9b52a",
+      "at": "2027-01-01T04:32:10.025Z"
+    },
+    {
+      "seq": 29,
+      "show": "premiere",
+      "version": 10,
+      "actor": "director",
+      "key": "15312184-fc6c-4649-ac8b-1bc3631f82cd",
+      "command": {
+        "action": "queue",
+        "key": "15312184-fc6c-4649-ac8b-1bc3631f82cd",
+        "version": 9,
+        "target": [
+          3,
+          5,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 10,
+        "pending": [
+          3,
+          5,
+          16
+        ],
+        "cells": [
+          12,
+          14,
+          16
+        ],
+        "previous": [
+          12,
+          14,
+          16
+        ],
+        "tick": 4,
+        "energy": 6,
+        "loss": 993,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "4945f607-6c15-4ab6-98d8-3f37b56eae43",
+      "at": "2027-01-01T04:32:10.035Z"
+    },
+    {
+      "seq": 30,
+      "show": "premiere",
+      "version": 11,
+      "actor": "operator",
+      "key": "2d7df2ac-a68b-4d9f-bade-262ebe00088e",
+      "command": {
+        "action": "record",
+        "key": "2d7df2ac-a68b-4d9f-bade-262ebe00088e",
+        "version": 10,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 11,
+        "pending": [],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          12,
+          14,
+          16
+        ],
+        "tick": 5,
+        "energy": 10,
+        "loss": 1579,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "8445e4f7-e77b-46f6-a26e-df7958794326",
+      "at": "2027-01-01T04:32:10.049Z"
+    },
+    {
+      "seq": 31,
+      "show": "premiere",
+      "version": 12,
+      "actor": "director",
+      "key": "6a58402f-df80-4e33-87d7-89b8695c85c9",
+      "command": {
+        "action": "queue",
+        "key": "6a58402f-df80-4e33-87d7-89b8695c85c9",
+        "version": 11,
+        "target": [
+          3,
+          5,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 12,
+        "pending": [
+          3,
+          5,
+          16
+        ],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          12,
+          14,
+          16
+        ],
+        "tick": 5,
+        "energy": 10,
+        "loss": 1579,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "ba2620ab-d1af-4603-abca-09d6bea510fc",
+      "at": "2027-01-01T04:32:10.059Z"
+    },
+    {
+      "seq": 32,
+      "show": "premiere",
+      "version": 13,
+      "actor": "operator",
+      "key": "5186ac9b-1327-4e2a-a22c-468919c3d1b4",
+      "command": {
+        "action": "record",
+        "key": "5186ac9b-1327-4e2a-a22c-468919c3d1b4",
+        "version": 12,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 13,
+        "pending": [],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 6,
+        "energy": 10,
+        "loss": 1671,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "537f374f-9ea1-409e-9248-2c6670c20a26",
+      "at": "2027-01-01T04:32:10.070Z"
+    },
+    {
+      "seq": 33,
+      "show": "premiere",
+      "version": 14,
+      "actor": "director",
+      "key": "563294f3-78c2-4833-a98b-8a864ab4546f",
+      "command": {
+        "action": "queue",
+        "key": "563294f3-78c2-4833-a98b-8a864ab4546f",
+        "version": 13,
+        "target": [
+          0,
+          2,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 14,
+        "pending": [
+          0,
+          2,
+          16
+        ],
+        "cells": [
+          3,
+          5,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 6,
+        "energy": 10,
+        "loss": 1671,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "908b7232-818e-475d-8520-41ed775eff4b",
+      "at": "2027-01-01T04:32:10.081Z"
+    },
+    {
+      "seq": 34,
+      "show": "premiere",
+      "version": 15,
+      "actor": "operator",
+      "key": "24c880b2-9eae-4bb3-b3fc-7223abfe72bd",
+      "command": {
+        "action": "record",
+        "key": "24c880b2-9eae-4bb3-b3fc-7223abfe72bd",
+        "version": 14,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 15,
+        "pending": [],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 7,
+        "energy": 12,
+        "loss": 1866,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "fdb6568b-b16f-4f43-9342-c28da232f753",
+      "at": "2027-01-01T04:32:10.091Z"
+    },
+    {
+      "seq": 35,
+      "show": "premiere",
+      "version": 16,
+      "actor": "director",
+      "key": "029635a7-87d6-46b2-98ea-900414db08b8",
+      "command": {
+        "action": "queue",
+        "key": "029635a7-87d6-46b2-98ea-900414db08b8",
+        "version": 15,
+        "target": [
+          0,
+          2,
+          16
+        ]
+      },
+      "snapshot": {
+        "phase": "Pending",
+        "version": 16,
+        "pending": [
+          0,
+          2,
+          16
+        ],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": [
+          3,
+          5,
+          16
+        ],
+        "tick": 7,
+        "energy": 12,
+        "loss": 1866,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "e0afa3cf-a09b-45cd-98e5-4e54c66279dd",
+      "at": "2027-01-01T04:32:10.102Z"
+    },
+    {
+      "seq": 36,
+      "show": "premiere",
+      "version": 17,
+      "actor": "operator",
+      "key": "c44db04b-5861-4bf9-ba86-4c567c55f526",
+      "command": {
+        "action": "record",
+        "key": "c44db04b-5861-4bf9-ba86-4c567c55f526",
+        "version": 16,
+        "stall": -1
+      },
+      "snapshot": {
+        "phase": "Live",
+        "version": 17,
+        "pending": [],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": [
+          0,
+          2,
+          16
+        ],
+        "tick": 8,
+        "energy": 12,
+        "loss": 1936,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "390759ee-c6da-4172-b351-82194d6e7a38",
+      "at": "2027-01-01T04:32:10.115Z"
+    },
+    {
+      "seq": 37,
+      "show": "premiere",
+      "version": 18,
+      "actor": "director",
+      "key": "d933f93b-1cb3-4d9c-a434-135746e61d02",
+      "command": {
+        "action": "submit",
+        "key": "d933f93b-1cb3-4d9c-a434-135746e61d02",
+        "version": 17
+      },
+      "snapshot": {
+        "phase": "Review",
+        "version": 18,
+        "pending": [],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": [
+          0,
+          2,
+          16
+        ],
+        "tick": 8,
+        "energy": 12,
+        "loss": 1936,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "6f83b339-9c78-4bee-8d38-e0dfde761554",
+      "at": "2027-01-01T04:32:10.127Z"
+    },
+    {
+      "seq": 38,
+      "show": "premiere",
+      "version": 19,
+      "actor": "critic",
+      "key": "9218a817-0686-4ece-86bc-4909eb719c94",
+      "command": {
+        "action": "publish",
+        "key": "9218a817-0686-4ece-86bc-4909eb719c94",
+        "version": 18
+      },
+      "snapshot": {
+        "phase": "Published",
+        "version": 19,
+        "pending": [],
+        "cells": [
+          0,
+          2,
+          16
+        ],
+        "previous": [
+          0,
+          2,
+          16
+        ],
+        "tick": 8,
+        "energy": 12,
+        "loss": 1936,
+        "fault": false
+      },
+      "scoreId": "8896fd4389d39157",
+      "modelId": "4615fe0e271d2992",
+      "requestId": "312db944-8846-4385-84aa-0d71a83103bf",
+      "at": "2027-01-01T04:32:10.146Z"
+    }
+  ],
+  "state": {
+    "phase": "Published",
+    "version": 19,
+    "pending": [],
+    "cells": [
+      0,
+      2,
+      16
+    ],
+    "previous": [
+      0,
+      2,
+      16
+    ],
+    "tick": 8,
+    "energy": 12,
+    "loss": 1936,
+    "fault": false
+  }
+}

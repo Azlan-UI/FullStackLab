@@ -1,0 +1,6 @@
+Separate environment 'encore', port 8081
+default score: The Ferryman
+encore Published version 19 total { energy: 13, loss: 1672 } Valid alternative performance
+    "energy": 13,
+    "loss": 1672,
+  "agrees": true

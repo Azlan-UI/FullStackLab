@@ -445,7 +445,7 @@ export function Stage({ id, at, pin }) {
           <dt>Possible moves</dt>
           <dd>
             {current && policy.analysis
-              ? `${policy.analysis.possible}, ${policy.analysis.admissible} keep the guarantee`
+              ? `${policy.analysis.possible}, ${policy.analysis.admissible} ${policy.analysis.admissible === 1 ? "keeps" : "keep"} the guarantee`
               : policy.status === "failed"
                 ? "unavailable"
                 : "calculating"}
