@@ -366,7 +366,9 @@ test("the verifier confirms the impossibility of Matinee", () =>
 test("an altered certificate is refused at its first false claim", () => {
   const c = P.certificate(orbit, model, solve(orbit, model)),
     bad = structuredClone(c);
-  const k = Object.keys(bad.nodes).find((n) => n.startsWith("1:") && bad.nodes[n].value);
+  const k = Object.keys(bad.nodes).find(
+    (n) => n.startsWith("1:") && bad.nodes[n].value,
+  );
   bad.nodes[k].value[1] -= 1;
   const r = verify(orbit, model, bad);
   assert.equal(r.valid, false);

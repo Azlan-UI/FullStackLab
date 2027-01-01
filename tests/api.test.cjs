@@ -1,7 +1,15 @@
 const { test, before, after } = require("node:test"),
   assert = require("node:assert/strict"),
   fs = require("node:fs");
-const { start, api, pg, passwords, key, name, scoreIdOf } = require("./harness.cjs"),
+const {
+    start,
+    api,
+    pg,
+    passwords,
+    key,
+    name,
+    scoreIdOf,
+  } = require("./harness.cjs"),
   { replay } = require("../scripts/replay.cjs");
 let one, two, a, b, db;
 const tok = {};

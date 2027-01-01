@@ -63,7 +63,8 @@ const pg = async () => {
   await c.connect();
   return c;
 };
-const scoreIdOf = (f) => require("../dist/tower").scoreId(require(`../data/${f}.json`));
+const scoreIdOf = (f) =>
+  require("../dist/tower").scoreId(require(`../data/${f}.json`));
 module.exports = {
   scoreIdOf,
   start,
