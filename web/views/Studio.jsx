@@ -34,7 +34,9 @@ export function Studio() {
   }, [stall]);
   return (
     <>
-      <h1>The caretaker’s experiment</h1>
+      <div className="title">
+        <h1>The caretaker’s experiment</h1>
+      </div>
       <p>
         A is sent from cell 0 to cell 3. B and C wait. The seal is pixels 0, 1
         and 2. This studio is separate from both public scores and stores

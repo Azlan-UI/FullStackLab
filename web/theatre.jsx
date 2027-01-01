@@ -13,9 +13,9 @@ const spot = (c) => {
 };
 const Box = ({ name, style, children }) => (
   <div className={"box " + name} style={style}>
-    {["front", "back", "left", "right", "top"].map((f) => (
+    {["front", "back", "left", "right", "lid"].map((f) => (
       <i key={f} className={f}>
-        {f === "front" || f === "right" || f === "top" ? children : null}
+        {f === "front" || f === "right" || f === "lid" ? children : null}
       </i>
     ))}
   </div>

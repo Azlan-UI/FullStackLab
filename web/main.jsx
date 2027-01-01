@@ -7,6 +7,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -38,6 +39,14 @@ const DESKS = {
   critic: "Publication",
 };
 
+/** Opens once for each page. Decoration only. */
+const Curtains = () => (
+  <div className="curtains" aria-hidden="true">
+    <i className="l" />
+    <i className="r" />
+  </div>
+);
+
 function Login() {
   const dispatch = useDispatch(),
     session = useSelector((s) => s.session);
@@ -45,6 +54,7 @@ function Login() {
     [password, setPassword] = useState("");
   return (
     <main className="login">
+      <Curtains />
       <h1>Parallax</h1>
       <p>Three stories, one sculpture. Sign in to your desk.</p>
       {session.status === "expired" && (
@@ -251,13 +261,15 @@ function ShowFrame({ view: View }) {
 
 function Shell() {
   const { status } = useSelector((s) => s.session),
-    dispatch = useDispatch();
+    dispatch = useDispatch(),
+    { pathname } = useLocation();
   useEffect(() => void dispatch(restore()), [dispatch]);
   if (status === "checking") return <Busy>Checking your session</Busy>;
   if (status !== "active") return <Login />;
   return (
     <>
       <Header />
+      <Curtains key={pathname} />
       <main id="content">
         <Routes>
           <Route path="/show/:id/stage" element={<ShowFrame view={Stage} />} />
